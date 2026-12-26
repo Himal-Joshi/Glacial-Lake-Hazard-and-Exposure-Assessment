@@ -489,7 +489,9 @@ export const LimitationsPage: React.FC<{
                               color: "var(--ink-muted)",
                             }}
                           >
-                            {lake.candidateName} (confirm on map)
+                            {lake.verifiedName
+                              ? lake.candidateName
+                              : `${lake.candidateName} (confirm on map)`}
                           </div>
                         )}
                       </th>

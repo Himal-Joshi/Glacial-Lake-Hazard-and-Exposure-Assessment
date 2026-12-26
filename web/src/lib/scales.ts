@@ -42,8 +42,8 @@ export const MEASURE_META: Record<MapMeasure, MeasureMeta> = {
   lstmPct: {
     key: "lstmPct",
     label: "LSTM anomaly percentile (2019–25 mean)",
-    shortLabel: "LSTM %ile",
-    unit: "%ile",
+    shortLabel: "LSTM percentile",
+    unit: "percentile",
     description:
       "Mean rank vs LSTM 2019–2022 training reference (upstream summary classes; model-specific relative rank — NOT flood probability).",
     ramp: ["#1e3a5f", "#2a7b88", "#5ab49e", "#e6c24b", "#b45309"],
@@ -54,8 +54,8 @@ export const MEASURE_META: Record<MapMeasure, MeasureMeta> = {
   seasonalPct: {
     key: "seasonalPct",
     label: "Seasonal anomaly percentile (2019–25 mean)",
-    shortLabel: "Seasonal %ile",
-    unit: "%ile",
+    shortLabel: "Seasonal percentile",
+    unit: "percentile",
     description:
       "Mean rank vs seasonal 2019–2022 reference (upstream summary classes; model-specific relative rank — NOT flood probability).",
     ramp: ["#1e3a5f", "#2a7b88", "#5ab49e", "#e6c24b", "#b45309"],

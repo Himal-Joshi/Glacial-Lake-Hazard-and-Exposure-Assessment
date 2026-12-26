@@ -686,7 +686,7 @@ export const MapPage: React.FC<MapPageProps> = ({
                   <li key={m.glId}>
                     <button type="button" onClick={() => jumpToLake(m.glId)}>
                       <strong className="mono">{m.glId}</strong>
-                      {m.candidateName ? ` · ${m.candidateName}?` : ""}
+                      {m.candidateName ? ` · ${lakeShortName(m)}` : ""}
                       <span style={{ color: "var(--ink-subtle)" }}>
                         {" "}
                         ({m.subBasin}, {m.elevationM} m)
@@ -955,23 +955,23 @@ export const MapPage: React.FC<MapPageProps> = ({
                 <div className="kpi-value">{fmtNum(selectedLake.s2CoveragePct1925, 1, "%")}</div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">LSTM mean %ile (raw)</div>
+                <div className="kpi-label">LSTM mean percentile (raw)</div>
                 <div className="kpi-value" style={{ fontSize: "0.95rem" }}>
                   {fmtNum(selectedLake.lstmMeanPct, 1, "%")} ({fmtNum(selectedLake.lstmMeanScore, 3)})
                 </div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">Seasonal mean %ile (raw)</div>
+                <div className="kpi-label">Seasonal mean percentile (raw)</div>
                 <div className="kpi-value" style={{ fontSize: "0.95rem" }}>
                   {fmtNum(selectedLake.seasonalMeanPct, 1, "%")} ({fmtNum(selectedLake.seasonalMeanScore, 3)})
                 </div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">LSTM ≥90th %ile mo</div>
+                <div className="kpi-label">LSTM ≥90th percentile mo</div>
                 <div className="kpi-value">{selectedLake.lstmHighMonths} / 84</div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">Seasonal ≥90th %ile mo</div>
+                <div className="kpi-label">Seasonal ≥90th percentile mo</div>
                 <div className="kpi-value">{selectedLake.seasonalHighMonths} / 84</div>
               </div>
             </div>

@@ -16,6 +16,8 @@ type TabKey = "two-lakes" | "two-years" | "models";
 
 const DEFAULT_LAKE_A = "GL086925E27898N";
 const DEFAULT_LAKE_B = "GL084485E28488N";
+const TIMELINE_START = "2019-01";
+const TIMELINE_START_YEAR = 2019;
 const IMAGERY_YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
 const COLOR_A = "#0f766e";
@@ -344,7 +346,7 @@ export const ComparePage: React.FC<{
     const displayA = lakeAId === lakeBId ? `${nameA} (A)` : nameA;
     const displayB = lakeAId === lakeBId ? `${nameB} (B)` : nameB;
 
-    const dates = unionDates(a.dates, b.dates);
+    const dates = unionDates(a.dates, b.dates).filter((d) => d >= TIMELINE_START);
     const scoreDates = unionDates(a.scoreDates, b.scoreDates);
 
     return {
@@ -622,7 +624,9 @@ export const ComparePage: React.FC<{
   const lakeImagery = imagery.lakes[twoYearLakeId];
   const frameA = lakeImagery?.frames[String(yearA)];
   const frameB = lakeImagery?.frames[String(yearB)];
-  const sepNovRows = twoYearLake.detail?.sepNovAnnual ?? [];
+  const sepNovRows = (twoYearLake.detail?.sepNovAnnual ?? []).filter(
+    (r) => r.year >= TIMELINE_START_YEAR,
+  );
   const rowA = sepNovRows.find((r) => r.year === yearA);
   const rowB = sepNovRows.find((r) => r.year === yearB);
   const pairDiffKm2 =
@@ -740,7 +744,7 @@ export const ComparePage: React.FC<{
                 <section className="card chart-card">
                   <h2>Water area (S2_water_area_km2, km²)</h2>
                   <p className="chart-caption">
-                    Monthly Sentinel-2 estimated open-water area (2015–2025), shared Y-axis scale.
+                    Monthly Sentinel-2 estimated open-water area (2019–2025), shared Y-axis scale.
                   </p>
                   <LakeChart
                     option={twoLakeCharts.area}
@@ -753,7 +757,7 @@ export const ComparePage: React.FC<{
                 <section className="card chart-card">
                   <h2>NDWI (S2_NDWI_mean)</h2>
                   <p className="chart-caption">
-                    Monthly mean Normalized Difference Water Index (2015–2025), shared Y-axis scale.
+                    Monthly mean Normalized Difference Water Index (2019–2025), shared Y-axis scale.
                   </p>
                   <LakeChart
                     option={twoLakeCharts.ndwi}
@@ -766,7 +770,7 @@ export const ComparePage: React.FC<{
                 <section className="card chart-card">
                   <h2>Sentinel-1 VV mean (dB)</h2>
                   <p className="chart-caption">
-                    Monthly radar backscatter intensity (2015–2025), shared Y-axis scale.
+                    Monthly radar backscatter intensity (2019–2025), shared Y-axis scale.
                   </p>
                   <LakeChart
                     option={twoLakeCharts.vv}
@@ -779,7 +783,7 @@ export const ComparePage: React.FC<{
                 <section className="card chart-card">
                   <h2>GPM precipitation (mm/month)</h2>
                   <p className="chart-caption">
-                    Monthly precipitation totals (2015–2025), shared Y-axis scale.
+                    Monthly precipitation totals (2019–2025), shared Y-axis scale.
                   </p>
                   <LakeChart
                     option={twoLakeCharts.precip}
@@ -792,7 +796,7 @@ export const ComparePage: React.FC<{
                 <section className="card chart-card">
                   <h2>ERA5 air temperature (°C)</h2>
                   <p className="chart-caption">
-                    Monthly mean air temperature (2015–2025), shared Y-axis scale.
+                    Monthly mean air temperature (2019–2025), shared Y-axis scale.
                   </p>
                   <LakeChart
                     option={twoLakeCharts.temp}

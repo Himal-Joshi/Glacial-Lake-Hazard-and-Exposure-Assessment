@@ -10,10 +10,13 @@ export interface MeasureMeta {
   ramp: string[];
   stops: number[];
   diverging?: boolean;
+  stepped?: boolean;
+  tickLabels?: string[];
   excludeLowConfNote?: boolean;
 }
 
 // Color-blind-safe Viridis/Cividis-inspired sequential & Blue-Neutral-Amber diverging ramps.
+// Percentile classes (<45, 45–50, 50–55, 55–60, >=60) match upstream export_anomaly_maps.py.
 export const MEASURE_META: Record<MapMeasure, MeasureMeta> = {
   area: {
     key: "area",
@@ -36,10 +39,34 @@ export const MEASURE_META: Record<MapMeasure, MeasureMeta> = {
     diverging: true,
     excludeLowConfNote: true,
   },
+  lstmPct: {
+    key: "lstmPct",
+    label: "LSTM anomaly percentile (2019–25 mean)",
+    shortLabel: "LSTM %ile",
+    unit: "%ile",
+    description:
+      "Mean rank vs LSTM 2019–2022 training reference (upstream summary classes; model-specific relative rank — NOT flood probability).",
+    ramp: ["#1e3a5f", "#2a7b88", "#5ab49e", "#e6c24b", "#b45309"],
+    stops: [45, 50, 55, 60],
+    stepped: true,
+    tickLabels: ["<45", "45–50", "50–55", "55–60", "≥60"],
+  },
+  seasonalPct: {
+    key: "seasonalPct",
+    label: "Seasonal anomaly percentile (2019–25 mean)",
+    shortLabel: "Seasonal %ile",
+    unit: "%ile",
+    description:
+      "Mean rank vs seasonal 2019–2022 reference (upstream summary classes; model-specific relative rank — NOT flood probability).",
+    ramp: ["#1e3a5f", "#2a7b88", "#5ab49e", "#e6c24b", "#b45309"],
+    stops: [45, 50, 55, 60],
+    stepped: true,
+    tickLabels: ["<45", "45–50", "50–55", "55–60", "≥60"],
+  },
   lstm: {
     key: "lstm",
-    label: "LSTM AE score (2019–25 mean)",
-    shortLabel: "LSTM score",
+    label: "LSTM AE raw score (2019–25 mean)",
+    shortLabel: "LSTM raw",
     unit: "recon. MSE",
     description:
       "Unusual behavior vs each lake's own history (retrospective satellite reconstruction error; NOT flood probability).",
@@ -48,8 +75,8 @@ export const MEASURE_META: Record<MapMeasure, MeasureMeta> = {
   },
   seasonal: {
     key: "seasonal",
-    label: "Seasonal baseline score (2019–25 mean)",
-    shortLabel: "Seasonal score",
+    label: "Seasonal baseline raw score (2019–25 mean)",
+    shortLabel: "Seasonal raw",
     unit: "sq. z-diff",
     description:
       "Leave-one-year-out deviation from monthly 2019–2022 seasonal expectation (NOT flood probability; raw scale differs from LSTM).",
@@ -64,6 +91,10 @@ export function getMeasureValue(lake: LakeSummary, measure: MapMeasure): number 
       return lake.medArea1925Km2;
     case "delta":
       return lake.sepNovDeltaKm2;
+    case "lstmPct":
+      return lake.lstmMeanPct;
+    case "seasonalPct":
+      return lake.seasonalMeanPct;
     case "lstm":
       return lake.lstmMeanScore;
     case "seasonal":
@@ -73,6 +104,22 @@ export function getMeasureValue(lake: LakeSummary, measure: MapMeasure): number 
 
 export function buildColorExpression(measure: MapMeasure): unknown[] {
   const m = MEASURE_META[measure];
+  if (m.stepped) {
+    return [
+      "case",
+      ["!", ["has", "val"]],
+      "#cbd5e1",
+      [
+        "step",
+        ["get", "val"],
+        m.ramp[0],
+        m.stops[0], m.ramp[1],
+        m.stops[1], m.ramp[2],
+        m.stops[2], m.ramp[3],
+        m.stops[3], m.ramp[4],
+      ],
+    ];
+  }
   if (measure === "delta") {
     return [
       "case",

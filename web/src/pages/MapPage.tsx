@@ -59,7 +59,8 @@ export const MapPage: React.FC<MapPageProps> = ({
   const prevBasemapRef = useRef<BasemapMode | null>(null);
 
   const [basemap, setBasemap] = useState<BasemapMode>(offlineMode ? "offline" : "satellite");
-  const [measure, setMeasure] = useState<MapMeasure>("area");
+  const [measure, setMeasure] = useState<MapMeasure>("lstmPct");
+  const [clusterMode, setClusterMode] = useState<boolean>(true);
   const [search, setSearch] = useState("");
   const [basinFilter, setBasinFilter] = useState("ALL");
   const [subBasinFilter, setSubBasinFilter] = useState("ALL");
@@ -235,7 +236,50 @@ export const MapPage: React.FC<MapPageProps> = ({
       });
     }
 
-    // 4. Clustered points when zoomed out
+    // 4. Zoomed-out overview points (either clustered counts or all 494 colored lakes)
+    if (!map.getSource("lakes-pts-raw")) {
+      map.addSource("lakes-pts-raw", {
+        type: "geojson",
+        data: pointsGeoJson as unknown as GeoJSON.FeatureCollection,
+      });
+      map.addLayer({
+        id: "lakes-overview-dots",
+        type: "circle",
+        source: "lakes-pts-raw",
+        maxzoom: 9.6,
+        layout: { visibility: clusterMode ? "none" : "visible" },
+        paint: {
+          "circle-color": buildColorExpression(measure) as maplibregl.ExpressionSpecification,
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["get", "areaKm2"],
+            0.005, 4.2,
+            0.1, 6.5,
+            1.0, 9.5,
+            3.5, 12.5,
+          ],
+          "circle-opacity": 0.92,
+          "circle-stroke-color": [
+            "case",
+            ["==", ["get", "glId"], selectedId ?? ""],
+            "#14b8a6",
+            ["==", ["get", "lowConfidence"], true],
+            "#0f1f2e",
+            "rgba(15,31,46,0.65)",
+          ],
+          "circle-stroke-width": [
+            "case",
+            ["==", ["get", "glId"], selectedId ?? ""],
+            3,
+            ["==", ["get", "lowConfidence"], true],
+            1.4,
+            0.8,
+          ],
+        },
+      });
+    }
+
     if (!map.getSource("lakes-pts")) {
       map.addSource("lakes-pts", {
         type: "geojson",
@@ -249,6 +293,7 @@ export const MapPage: React.FC<MapPageProps> = ({
         type: "circle",
         source: "lakes-pts",
         maxzoom: 9.6,
+        layout: { visibility: clusterMode ? "visible" : "none" },
         filter: ["has", "point_count"],
         paint: {
           "circle-color": "#0f1f2e",
@@ -263,8 +308,8 @@ export const MapPage: React.FC<MapPageProps> = ({
         type: "symbol",
         source: "lakes-pts",
         maxzoom: 9.6,
-        filter: ["has", "point_count"],
         layout: {
+          visibility: clusterMode ? "visible" : "none",
           "text-field": ["get", "point_count_abbreviated"],
           "text-size": 12,
         },
@@ -277,6 +322,7 @@ export const MapPage: React.FC<MapPageProps> = ({
         type: "circle",
         source: "lakes-pts",
         maxzoom: 9.6,
+        layout: { visibility: clusterMode ? "visible" : "none" },
         filter: ["!", ["has", "point_count"]],
         paint: {
           "circle-color": buildColorExpression(measure) as maplibregl.ExpressionSpecification,
@@ -363,10 +409,11 @@ export const MapPage: React.FC<MapPageProps> = ({
         onSelectLakeForNav(gid);
       }
     };
+    map.on("click", "lakes-overview-dots", onSelectFeature);
     map.on("click", "lakes-unclustered", onSelectFeature);
     map.on("click", "lakes-poly-fill", onSelectFeature);
 
-    for (const layerId of ["lakes-clusters", "lakes-unclustered", "lakes-poly-fill"]) {
+    for (const layerId of ["lakes-clusters", "lakes-overview-dots", "lakes-unclustered", "lakes-poly-fill"]) {
       map.on("mouseenter", layerId, () => {
         map.getCanvas().style.cursor = "pointer";
       });
@@ -399,10 +446,37 @@ export const MapPage: React.FC<MapPageProps> = ({
 
     const polySrc = map.getSource("lakes-polys") as maplibregl.GeoJSONSource | undefined;
     const ptsSrc = map.getSource("lakes-pts") as maplibregl.GeoJSONSource | undefined;
+    const rawPtsSrc = map.getSource("lakes-pts-raw") as maplibregl.GeoJSONSource | undefined;
     if (polySrc) polySrc.setData(enrichedGeoJson as unknown as GeoJSON.FeatureCollection);
     if (ptsSrc) ptsSrc.setData(pointsGeoJson as unknown as GeoJSON.FeatureCollection);
+    if (rawPtsSrc) rawPtsSrc.setData(pointsGeoJson as unknown as GeoJSON.FeatureCollection);
 
     const colorExpr = buildColorExpression(measure) as maplibregl.ExpressionSpecification;
+    if (map.getLayer("lakes-overview-dots")) {
+      map.setLayoutProperty("lakes-overview-dots", "visibility", clusterMode ? "none" : "visible");
+      map.setPaintProperty("lakes-overview-dots", "circle-color", colorExpr);
+      map.setPaintProperty("lakes-overview-dots", "circle-stroke-color", [
+        "case",
+        ["==", ["get", "glId"], selectedId ?? ""],
+        "#14b8a6",
+        ["==", ["get", "lowConfidence"], true],
+        "#0f1f2e",
+        "rgba(15,31,46,0.65)",
+      ]);
+      map.setPaintProperty("lakes-overview-dots", "circle-stroke-width", [
+        "case",
+        ["==", ["get", "glId"], selectedId ?? ""],
+        3,
+        ["==", ["get", "lowConfidence"], true],
+        1.4,
+        0.8,
+      ]);
+    }
+    for (const cid of ["lakes-clusters", "lakes-cluster-count", "lakes-unclustered"]) {
+      if (map.getLayer(cid)) {
+        map.setLayoutProperty(cid, "visibility", clusterMode ? "visible" : "none");
+      }
+    }
     if (map.getLayer("lakes-poly-fill")) {
       map.setPaintProperty("lakes-poly-fill", "fill-color", colorExpr);
       map.setPaintProperty("lakes-poly-fill", "fill-opacity", showS2Preview ? 0.36 : 0.72);
@@ -448,7 +522,7 @@ export const MapPage: React.FC<MapPageProps> = ({
         map.setLayoutProperty(lid, "visibility", showS2Preview ? "visible" : "none");
       }
     }
-  }, [enrichedGeoJson, pointsGeoJson, measure, selectedId, showS2Preview, imagery.lakes]);
+  }, [enrichedGeoJson, pointsGeoJson, measure, clusterMode, selectedId, showS2Preview, imagery.lakes]);
 
   // Lazy-load selected lake details for side-panel sparkline
   useEffect(() => {
@@ -535,7 +609,9 @@ export const MapPage: React.FC<MapPageProps> = ({
     };
   }, [selectedDetail]);
 
-  const gradientCss = `linear-gradient(to right, ${meta.ramp.join(", ")})`;
+  const gradientCss = meta.stepped
+    ? `linear-gradient(to right, ${meta.ramp[0]} 0% 20%, ${meta.ramp[1]} 20% 40%, ${meta.ramp[2]} 40% 60%, ${meta.ramp[3]} 60% 80%, ${meta.ramp[4]} 80% 100%)`
+    : `linear-gradient(to right, ${meta.ramp.join(", ")})`;
 
   const subBasinOptions = useMemo(() => {
     const relevant =
@@ -625,7 +701,7 @@ export const MapPage: React.FC<MapPageProps> = ({
           <div>
             <p className="panel-heading">Color by measure</p>
             <div className="seg-group" role="group" aria-label="Map color measure">
-              {(["area", "delta", "lstm", "seasonal"] as MapMeasure[]).map((k) => (
+              {(["area", "delta", "lstmPct", "seasonalPct", "lstm", "seasonal"] as MapMeasure[]).map((k) => (
                 <button
                   key={k}
                   type="button"
@@ -782,6 +858,22 @@ export const MapPage: React.FC<MapPageProps> = ({
             />
             <span>Hide low-confidence area estimates ({index.lowConfCount})</span>
           </label>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.45rem",
+              fontSize: "0.82rem",
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={clusterMode}
+              onChange={(e) => setClusterMode(e.target.checked)}
+            />
+            <span>Cluster nearby lakes when zoomed out</span>
+          </label>
         </div>
       </aside>
 
@@ -792,12 +884,23 @@ export const MapPage: React.FC<MapPageProps> = ({
         </div>
         <div className="map-legend-bar" style={{ background: gradientCss }} />
         <div className="map-legend-ticks tabular">
-          <span>{meta.stops[0]}</span>
-          <span>{meta.stops[2]}</span>
-          <span>{meta.stops[4]}+</span>
+          {meta.tickLabels ? (
+            meta.tickLabels.map((lbl) => <span key={lbl}>{lbl}</span>)
+          ) : (
+            <>
+              <span>{meta.stops[0]}</span>
+              <span>{meta.stops[2]}</span>
+              <span>{meta.stops[4]}+</span>
+            </>
+          )}
         </div>
         <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)", marginTop: "0.25rem" }}>
-          Amber outline = low-confidence area estimate (&gt;2× or &lt;0.5× inventory)
+          {clusterMode
+            ? "Zoom in or uncheck clustering to view all 494 colors · "
+            : ""}
+          {meta.stepped
+            ? "Dark ring (overview) / amber outline (zoomed in) = low-confidence area estimate (>2× or <0.5× inventory)"
+            : "Amber outline = low-confidence area estimate (>2× or <0.5× inventory)"}
           {measure === "delta" ? " · muted grey fill" : ""}
         </div>
       </div>
@@ -852,12 +955,24 @@ export const MapPage: React.FC<MapPageProps> = ({
                 <div className="kpi-value">{fmtNum(selectedLake.s2CoveragePct1925, 1, "%")}</div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">LSTM mean score</div>
-                <div className="kpi-value">{fmtNum(selectedLake.lstmMeanScore, 3)}</div>
+                <div className="kpi-label">LSTM mean %ile (raw)</div>
+                <div className="kpi-value" style={{ fontSize: "0.95rem" }}>
+                  {fmtNum(selectedLake.lstmMeanPct, 1, "%")} ({fmtNum(selectedLake.lstmMeanScore, 3)})
+                </div>
               </div>
               <div className="kpi-box">
-                <div className="kpi-label">Seasonal mean score</div>
-                <div className="kpi-value">{fmtNum(selectedLake.seasonalMeanScore, 3)}</div>
+                <div className="kpi-label">Seasonal mean %ile (raw)</div>
+                <div className="kpi-value" style={{ fontSize: "0.95rem" }}>
+                  {fmtNum(selectedLake.seasonalMeanPct, 1, "%")} ({fmtNum(selectedLake.seasonalMeanScore, 3)})
+                </div>
+              </div>
+              <div className="kpi-box">
+                <div className="kpi-label">LSTM ≥90th %ile mo</div>
+                <div className="kpi-value">{selectedLake.lstmHighMonths} / 84</div>
+              </div>
+              <div className="kpi-box">
+                <div className="kpi-label">Seasonal ≥90th %ile mo</div>
+                <div className="kpi-value">{selectedLake.seasonalHighMonths} / 84</div>
               </div>
             </div>
 

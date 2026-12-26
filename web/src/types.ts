@@ -28,10 +28,20 @@ export interface LakeSummary {
   lstmMaxScore: number | null;
   lstmMaxMonth: string;
   lstmMean2425: number | null;
+  lstmMeanPct: number | null;
+  lstmMedianPct: number | null;
+  lstmP95Pct: number | null;
+  lstmMaxPct: number | null;
+  lstmHighMonths: number;
   seasonalMeanScore: number | null;
   seasonalMaxScore: number | null;
   seasonalMaxMonth: string;
   seasonalMean2425: number | null;
+  seasonalMeanPct: number | null;
+  seasonalMedianPct: number | null;
+  seasonalP95Pct: number | null;
+  seasonalMaxPct: number | null;
+  seasonalHighMonths: number;
   s2CoveragePct1525: number;
   s2CoveragePct1925: number;
   s1CoveragePct1925: number;
@@ -227,5 +237,5 @@ export interface ModelResults {
   }[];
 }
 
-export type MapMeasure = "area" | "delta" | "lstm" | "seasonal";
+export type MapMeasure = "area" | "delta" | "lstmPct" | "seasonalPct" | "lstm" | "seasonal";
 export type BasemapMode = "satellite" | "terrain" | "plain" | "offline";

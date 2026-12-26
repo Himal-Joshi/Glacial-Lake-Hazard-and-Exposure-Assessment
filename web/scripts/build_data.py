@@ -28,7 +28,7 @@ DEFAULT_LOCAL_SOURCE = WEB_DIR / "data_raw" / "source"
 OUT_DATA_DIR = WEB_DIR / "public" / "data"
 OUT_LAKES_DIR = OUT_DATA_DIR / "lakes"
 
-SOURCE_COMMIT = "2e2e4f590a31e31334bdb09b8480719a25c0f3b0"
+SOURCE_COMMIT = "6dba6b2117e804793fa529e0fff1ed1d96ac39f4"
 
 # Flip verifiedName -> True once visually confirmed against the GEE imagery / map.
 FEATURED_LAKES = {
@@ -366,9 +366,18 @@ def build(shp_path: Path, source_dir: Path) -> None:
     ls = pd.read_csv(source_dir / "outputs/experiments/lstm_ae_leakage_safe/lstm_anomaly_scores.csv", dtype={"GL_ID": str})
     se = pd.read_csv(source_dir / "outputs/predictions/seasonal_scores.csv", dtype={"GL_ID": str})
     ss = pd.read_csv(source_dir / "outputs/tables/seasonal_lake_summary.csv", dtype={"GL_ID": str})
+    ls_sum = pd.read_csv(source_dir / "data/processed/lstm_leakage_safe_lake_anomaly_summary.csv", dtype={"GL_ID": str})
+    se_sum = pd.read_csv(source_dir / "data/processed/seasonal_baseline_lake_anomaly_summary.csv", dtype={"GL_ID": str})
 
     # Verify strict 1-to-1 join integrity
-    for name, df in (("master_merged_updated", mu), ("lstm_anomaly_scores", ls), ("seasonal_scores", se), ("seasonal_lake_summary", ss)):
+    for name, df in (
+        ("master_merged_updated", mu),
+        ("lstm_anomaly_scores", ls),
+        ("seasonal_scores", se),
+        ("seasonal_lake_summary", ss),
+        ("lstm_leakage_safe_lake_anomaly_summary", ls_sum),
+        ("seasonal_baseline_lake_anomaly_summary", se_sum),
+    ):
         ids = set(df["GL_ID"])
         only_shp = shp_ids - ids
         only_csv = ids - shp_ids
@@ -389,6 +398,8 @@ def build(shp_path: Path, source_dir: Path) -> None:
     ls_groups = {gid: g.sort_values("date") for gid, g in ls.groupby("GL_ID", sort=False)}
     se_groups = {gid: g.sort_values("date") for gid, g in se.groupby("GL_ID", sort=False)}
     ss_map = ss.set_index("GL_ID").to_dict(orient="index")
+    ls_sum_map = ls_sum.set_index("GL_ID").to_dict(orient="index")
+    se_sum_map = se_sum.set_index("GL_ID").to_dict(orient="index")
 
     OUT_LAKES_DIR.mkdir(parents=True, exist_ok=True)
     # Clean stale lake files if re-running
@@ -407,6 +418,8 @@ def build(shp_path: Path, source_dir: Path) -> None:
         g_ls = ls_groups[gid]
         g_se = se_groups[gid]
         g_ss = ss_map[gid]
+        g_ls_sum = ls_sum_map[gid]
+        g_se_sum = se_sum_map[gid]
 
         assert list(g_mu["date"]) == dates_all
         assert list(g_ls["date"]) == dates_score
@@ -488,10 +501,20 @@ def build(shp_path: Path, source_dir: Path) -> None:
             "lstmMaxScore": lstm_max,
             "lstmMaxMonth": lstm_max_month,
             "lstmMean2425": lstm_mean_2425,
+            "lstmMeanPct": clean_num(g_ls_sum["mean_anomaly_percentile"], 2),
+            "lstmMedianPct": clean_num(g_ls_sum["median_anomaly_percentile"], 2),
+            "lstmP95Pct": clean_num(g_ls_sum["p95_anomaly_percentile"], 2),
+            "lstmMaxPct": clean_num(g_ls_sum["max_anomaly_percentile"], 2),
+            "lstmHighMonths": int(g_ls_sum["high_anomaly_months"]),
             "seasonalMeanScore": clean_num(g_ss["mean_score"], 5),
             "seasonalMaxScore": clean_num(g_ss["max_score"], 5),
             "seasonalMaxMonth": str(g_ss["max_score_month"]),
             "seasonalMean2425": clean_num(g_ss["mean_score_2024_2025"], 5),
+            "seasonalMeanPct": clean_num(g_se_sum["mean_anomaly_percentile"], 2),
+            "seasonalMedianPct": clean_num(g_se_sum["median_anomaly_percentile"], 2),
+            "seasonalP95Pct": clean_num(g_se_sum["p95_anomaly_percentile"], 2),
+            "seasonalMaxPct": clean_num(g_se_sum["max_anomaly_percentile"], 2),
+            "seasonalHighMonths": int(g_se_sum["high_anomaly_months"]),
             "s2CoveragePct1525": round(float(g_mu["S2_water_area_km2"].notna().mean() * 100.0), 1),
             "s2CoveragePct1925": round(float(g_mu19["S2_water_area_km2"].notna().mean() * 100.0), 1),
             "s1CoveragePct1925": round(float(g_mu19["VV_mean"].notna().mean() * 100.0), 1),
@@ -660,6 +683,17 @@ def verify(shp_path: Path, source_dir: Path) -> None:
     til = next(m for m in idx["lakes"] if m["glId"] == "GL083851E28690N")
     src_til_area = float(dbf_df.loc[dbf_df["GL_ID"] == "GL083851E28690N", "Area"].iloc[0])
     assert abs(til["invAreaKm2"] - src_til_area) < 1e-5
+
+    # Verify new anomaly percentile summary join (Thulagi & Imja)
+    ls_sum = pd.read_csv(source_dir / "data/processed/lstm_leakage_safe_lake_anomaly_summary.csv", dtype={"GL_ID": str})
+    se_sum = pd.read_csv(source_dir / "data/processed/seasonal_baseline_lake_anomaly_summary.csv", dtype={"GL_ID": str})
+    thu = next(m for m in idx["lakes"] if m["glId"] == "GL084485E28488N")
+    src_thu_ls = float(ls_sum.loc[ls_sum["GL_ID"] == "GL084485E28488N", "mean_anomaly_percentile"].iloc[0])
+    src_thu_se = float(se_sum.loc[se_sum["GL_ID"] == "GL084485E28488N", "mean_anomaly_percentile"].iloc[0])
+    assert abs(thu["lstmMeanPct"] - src_thu_ls) < 1e-2
+    assert abs(thu["seasonalMeanPct"] - src_thu_se) < 1e-2
+    assert thu["lstmHighMonths"] == int(ls_sum.loc[ls_sum["GL_ID"] == "GL084485E28488N", "high_anomaly_months"].iloc[0])
+    print(f"  PASS Anomaly percentile summary GL084485E28488N: LSTM {thu['lstmMeanPct']}% ({thu['lstmHighMonths']}/84), Seasonal {thu['seasonalMeanPct']}% ({thu['seasonalHighMonths']}/84)")
     mp = next(f for f in gj["features"] if f["properties"]["glId"] == "GL086934E27822N")
     assert mp["geometry"]["type"] == "Polygon" and len(mp["geometry"]["coordinates"]) == 3
     # Verify seasonal > LSTM recorded accurately

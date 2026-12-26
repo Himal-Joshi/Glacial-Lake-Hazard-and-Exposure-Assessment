@@ -125,12 +125,8 @@ body,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: rgba(20, 184, 166, 0.18);
-  border: 1px solid rgba(20, 184, 166, 0.55);
-  color: var(--accent-bright);
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 
@@ -847,7 +843,7 @@ input[type="range"].atlas-slider:focus-visible {
 .tab-btn[aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset: auto 0 -2px;
+  inset: auto 0 0;
   border-block-end: 3px solid var(--accent);
 }
 

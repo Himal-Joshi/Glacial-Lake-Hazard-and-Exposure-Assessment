@@ -31,14 +31,21 @@ export const TopNav: React.FC<TopNavProps> = ({
       <div className="header-inner">
         <a className="brand" href="#/">
           <span className="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <path
-                d="M12 3L3 19h18L12 3z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
+                d="M3.5 14.5C3 10.6 6.2 7.2 10.4 6.1C14.8 5 19.6 6.3 20.8 9.8C22 13.1 19.5 17.5 15.2 18.8C10.9 20.1 4.1 18.4 3.5 14.5Z"
+                stroke="#94a3b8"
+                strokeWidth="1.2"
               />
-              <path d="M8.2 14.5c2 1.2 5.6 1.2 7.6 0" stroke="currentColor" strokeWidth="2" />
+              <path
+                d="M6.2 13.9C5.9 11.3 8 9 11.1 8.4C14.3 7.7 17.8 8.7 18.5 11.1C19.2 13.4 17.2 16 14 16.8C10.9 17.6 6.6 16.5 6.2 13.9Z"
+                stroke="#cbd5e1"
+                strokeWidth="1.15"
+              />
+              <path
+                d="M8.8 13.3C8.6 11.8 10 10.6 11.8 10.2C13.8 9.8 15.7 10.5 16.1 11.8C16.5 13.1 15.2 14.6 13.3 15C11.4 15.4 9 14.7 8.8 13.3Z"
+                fill="#2da39a"
+              />
             </svg>
           </span>
           <span>Nepal Glacial Lake Atlas</span>

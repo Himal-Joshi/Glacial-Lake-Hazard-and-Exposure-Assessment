@@ -10,6 +10,31 @@ import type {
 import { ImageryFrame } from "../components/ImageryFrame";
 import { LakeChart } from "../components/LakeChart";
 
+const TIMELINE_START = "2019-01";
+const TIMELINE_START_YEAR = 2019;
+const DEFAULT_DATE = "2023-10";
+
+function sliceLakeFrom2019(detail: LakeDetail): LakeDetail {
+  const startIdx = detail.dates.findIndex((dt) => dt >= TIMELINE_START);
+  const from = startIdx >= 0 ? startIdx : detail.dates.length;
+  return {
+    ...detail,
+    dates: detail.dates.slice(from),
+    series: {
+      s2AreaKm2: detail.series.s2AreaKm2.slice(from),
+      s2Ndwi: detail.series.s2Ndwi.slice(from),
+      s1VvMean: detail.series.s1VvMean.slice(from),
+      s1VhMean: detail.series.s1VhMean.slice(from),
+      s1AreaKm2: detail.series.s1AreaKm2.slice(from),
+      gpmPrecipMm: detail.series.gpmPrecipMm.slice(from),
+      era5TempC: detail.series.era5TempC.slice(from),
+      lstDayC: detail.series.lstDayC.slice(from),
+      lstNightC: detail.series.lstNightC.slice(from),
+    },
+    sepNovAnnual: detail.sepNovAnnual.filter((r) => r.year >= TIMELINE_START_YEAR),
+  };
+}
+
 interface LakeDetailPageProps {
   glId: string;
   index: DataIndex;
@@ -27,7 +52,7 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
 }) => {
   const [detail, setDetail] = useState<LakeDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [monthIdx, setMonthIdx] = useState<number>(105); // 2023-10 default
+  const [monthIdx, setMonthIdx] = useState<number>(57); // 2023-10 default (within 2019–2025)
   const [playing, setPlaying] = useState(false);
   const [showOutline, setShowOutline] = useState(true);
 
@@ -38,8 +63,10 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
     loadLake(glId)
       .then((d) => {
         if (!active) return;
-        setDetail(d);
-        setMonthIdx(Math.min(105, d.dates.length - 1));
+        const trimmed = sliceLakeFrom2019(d);
+        const defaultIdx = trimmed.dates.indexOf(DEFAULT_DATE);
+        setDetail(trimmed);
+        setMonthIdx(defaultIdx >= 0 ? defaultIdx : Math.max(0, trimmed.dates.length - 1));
       })
       .catch((err) => {
         if (!active) return;
@@ -413,7 +440,6 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
 
   const { meta, series, scores } = detail;
   const maxIdx = detail.dates.length - 1;
-  const scoreStartPct = (detail.dates.indexOf("2019-01") / maxIdx) * 100;
 
   return (
     <div className="page-container">
@@ -497,7 +523,7 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
               Selected month: <span className="mono tabular">{currentDate}</span>
             </h2>
             <span className="badge badge-neutral">
-              {scoreIdx >= 0 ? "Scored window (2019–25)" : "Pre-score history (2015–18)"}
+              {scoreIdx >= 0 ? "Scored window (2019–25)" : "Not in scored window"}
             </span>
           </div>
 
@@ -588,13 +614,8 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
 
           <div className="timeline-track-wrap">
             <label htmlFor="timeline-slider" className="visually-hidden">
-              Select month between January 2015 and December 2025
+              Select month between January 2019 and December 2025
             </label>
-            <div
-              className="timeline-score-band"
-              style={{ left: `${scoreStartPct}%`, right: 0 }}
-              title="2019–2025 anomaly-scored window"
-            />
             <input
               id="timeline-slider"
               type="range"
@@ -603,7 +624,7 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
               max={maxIdx}
               step={1}
               value={monthIdx}
-              aria-valuetext={`${currentDate}, ${currentYear >= 2019 ? "scored window" : "pre-score history"}`}
+              aria-valuetext={`${currentDate}, ${scoreIdx >= 0 ? "scored window" : "not in scored window"}`}
               onChange={(e) => {
                 setPlaying(false);
                 setMonthIdx(Number(e.target.value));
@@ -617,7 +638,7 @@ export const LakeDetailPage: React.FC<LakeDetailPageProps> = ({
               }
             />
             <div className="timeline-ticks tabular">
-              {[2015, 2017, 2019, 2021, 2023, 2025].map((y) => (
+              {[2019, 2020, 2021, 2022, 2023, 2024, 2025].map((y) => (
                 <button
                   key={y}
                   type="button"

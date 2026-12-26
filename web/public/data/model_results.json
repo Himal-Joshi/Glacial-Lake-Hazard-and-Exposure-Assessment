@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "2e2e4f590a31e31334bdb09b8480719a25c0f3b0",
+  "sourceCommit": "6dba6b2117e804793fa529e0fff1ed1d96ac39f4",
   "selectedArchitecture": {
     "name": "latent16_hidden48",
     "latent_size": 16,

@@ -1,0 +1,1562 @@
+{
+  "sourceCommit": "2e2e4f590a31e31334bdb09b8480719a25c0f3b0",
+  "selectedArchitecture": {
+    "name": "latent16_hidden48",
+    "latent_size": 16,
+    "hidden_size": 48,
+    "sequence_length": 12,
+    "input_features": 9,
+    "output_features": 7,
+    "lstm_layers": 1,
+    "dropout": 0.2,
+    "dropout_location": "latent representation before decoder",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "early_stopping_patience": 10,
+    "gradient_clip_norm": 1.0,
+    "seed": 42,
+    "best_epoch": 31,
+    "best_train_loss": 0.29639787730500544,
+    "best_validation_loss": 0.30134726334142214,
+    "validation_mse_7_features": 0.30134724689536324,
+    "validation_mse_satellite_4_features": 0.4291788935661316
+  },
+  "selectionRule": "0.25*point + 0.25*sudden-persistent + 0.50*gradual mean ROC-AUC; 2023 synthetic evidence is exploratory",
+  "exploratory2023Note": "All synthetic anomaly evaluations used 2023 validation data that also informed early stopping and architecture selection. Results are exploratory and not an independent GLOF benchmark.",
+  "syntheticComparisonSummary": [
+    {
+      "method": "Seasonal baseline (leave-one-year-out)",
+      "pointAucMean": 0.8808,
+      "suddenAucMean": 0.9495,
+      "gradualAucMean": 0.8256,
+      "composite": 0.8704
+    },
+    {
+      "method": "LSTM AE (latent16_hidden48, selected)",
+      "pointAucMean": 0.8848,
+      "suddenAucMean": 0.9275,
+      "gradualAucMean": 0.7883,
+      "composite": 0.8472
+    },
+    {
+      "method": "LSTM AE (latent16_hidden64)",
+      "pointAucMean": 0.8887,
+      "suddenAucMean": 0.9257,
+      "gradualAucMean": 0.7481,
+      "composite": 0.8276
+    },
+    {
+      "method": "LSTM AE (latent24_hidden64)",
+      "pointAucMean": 0.8858,
+      "suddenAucMean": 0.8877,
+      "gradualAucMean": 0.6507,
+      "composite": 0.7688
+    }
+  ],
+  "reconstruction2023": [
+    {
+      "name": "latent16_hidden48",
+      "bestEpoch": 31.0,
+      "valMse7": 0.30135,
+      "valMseSat4": 0.42918,
+      "validTargetElements": 23344,
+      "improvementVsSeasonalPct": 25.82
+    },
+    {
+      "name": "latent16_hidden64",
+      "bestEpoch": 43.0,
+      "valMse7": 0.29544,
+      "valMseSat4": 0.42509,
+      "validTargetElements": 23344,
+      "improvementVsSeasonalPct": 26.53
+    },
+    {
+      "name": "latent24_hidden64",
+      "bestEpoch": 34.0,
+      "valMse7": 0.27936,
+      "valMseSat4": 0.4139,
+      "validTargetElements": 23344,
+      "improvementVsSeasonalPct": 28.46
+    },
+    {
+      "name": "seasonal_naive_satellite_only",
+      "bestEpoch": null,
+      "valMse7": null,
+      "valMseSat4": 0.57855,
+      "validTargetElements": 23344,
+      "improvementVsSeasonalPct": 0.0
+    }
+  ],
+  "heldout2024_2025": [
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "year": 2024,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.65342,
+      "validElements": 22812
+    },
+    {
+      "model": "latent16_hidden48",
+      "year": 2024,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.32052,
+      "validElements": 40596
+    },
+    {
+      "model": "latent16_hidden48",
+      "year": 2024,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.47626,
+      "validElements": 22812
+    },
+    {
+      "model": "latent16_hidden64",
+      "year": 2024,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.30247,
+      "validElements": 40596
+    },
+    {
+      "model": "latent16_hidden64",
+      "year": 2024,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.45053,
+      "validElements": 22812
+    },
+    {
+      "model": "latent24_hidden64",
+      "year": 2024,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.27993,
+      "validElements": 40596
+    },
+    {
+      "model": "latent24_hidden64",
+      "year": 2024,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.42177,
+      "validElements": 22812
+    },
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "year": 2025,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 1.00511,
+      "validElements": 22804
+    },
+    {
+      "model": "latent16_hidden48",
+      "year": 2025,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.48619,
+      "validElements": 40588
+    },
+    {
+      "model": "latent16_hidden48",
+      "year": 2025,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.73236,
+      "validElements": 22804
+    },
+    {
+      "model": "latent16_hidden64",
+      "year": 2025,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.46564,
+      "validElements": 40588
+    },
+    {
+      "model": "latent16_hidden64",
+      "year": 2025,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.71454,
+      "validElements": 22804
+    },
+    {
+      "model": "latent24_hidden64",
+      "year": 2025,
+      "feature": "ALL_7_FEATURES",
+      "mse": 0.44008,
+      "validElements": 40588
+    },
+    {
+      "model": "latent24_hidden64",
+      "year": 2025,
+      "feature": "ALL_4_SATELLITE_FEATURES",
+      "mse": 0.66904,
+      "validElements": 22804
+    }
+  ],
+  "featureMetrics2023": [
+    {
+      "model": "latent16_hidden48",
+      "feature": "S2_NDWI_mean",
+      "mse": 0.42303,
+      "validElements": 5748
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "S2_water_area_km2",
+      "mse": 0.68418,
+      "validElements": 5748
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "VV_mean",
+      "mse": 0.40411,
+      "validElements": 5924
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "VH_mean",
+      "mse": 0.21279,
+      "validElements": 5924
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "GPM_Precipitation_mm",
+      "mse": 0.1465,
+      "validElements": 5928
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "ERA5_temp_C",
+      "mse": 0.07093,
+      "validElements": 5928
+    },
+    {
+      "model": "latent16_hidden48",
+      "feature": "LST_mean_C",
+      "mse": 0.18322,
+      "validElements": 5928
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "S2_NDWI_mean",
+      "mse": 0.41326,
+      "validElements": 5748
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "S2_water_area_km2",
+      "mse": 0.6867,
+      "validElements": 5748
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "VV_mean",
+      "mse": 0.39963,
+      "validElements": 5924
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "VH_mean",
+      "mse": 0.20818,
+      "validElements": 5924
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "GPM_Precipitation_mm",
+      "mse": 0.12847,
+      "validElements": 5928
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "ERA5_temp_C",
+      "mse": 0.07874,
+      "validElements": 5928
+    },
+    {
+      "model": "latent16_hidden64",
+      "feature": "LST_mean_C",
+      "mse": 0.16859,
+      "validElements": 5928
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "S2_NDWI_mean",
+      "mse": 0.41391,
+      "validElements": 5748
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "S2_water_area_km2",
+      "mse": 0.67223,
+      "validElements": 5748
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "VV_mean",
+      "mse": 0.39604,
+      "validElements": 5924
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "VH_mean",
+      "mse": 0.1811,
+      "validElements": 5924
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "GPM_Precipitation_mm",
+      "mse": 0.12178,
+      "validElements": 5928
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "ERA5_temp_C",
+      "mse": 0.05575,
+      "validElements": 5928
+    },
+    {
+      "model": "latent24_hidden64",
+      "feature": "LST_mean_C",
+      "mse": 0.13077,
+      "validElements": 5928
+    },
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "feature": "S2_NDWI_mean",
+      "mse": 0.7141,
+      "validElements": 5748
+    },
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "feature": "S2_water_area_km2",
+      "mse": 0.80554,
+      "validElements": 5748
+    },
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "feature": "VV_mean",
+      "mse": 0.56136,
+      "validElements": 5924
+    },
+    {
+      "model": "Seasonal naive (satellite, 4 features)",
+      "feature": "VH_mean",
+      "mse": 0.24395,
+      "validElements": 5924
+    }
+  ],
+  "rankAgreement": [
+    {
+      "period": "all_common_months",
+      "commonLakeMonths": 41496,
+      "spearmanRho": 0.5376,
+      "top5Overlap": 1303,
+      "top5Count": 2075,
+      "top5Jaccard": 0.4577,
+      "top10Overlap": 2397,
+      "top10Count": 4150,
+      "top10Jaccard": 0.4061
+    },
+    {
+      "period": "year_2019",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.5601,
+      "top5Overlap": 165,
+      "top5Count": 297,
+      "top5Jaccard": 0.3846,
+      "top10Overlap": 325,
+      "top10Count": 593,
+      "top10Jaccard": 0.3775
+    },
+    {
+      "period": "year_2020",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.5368,
+      "top5Overlap": 172,
+      "top5Count": 297,
+      "top5Jaccard": 0.4076,
+      "top10Overlap": 343,
+      "top10Count": 593,
+      "top10Jaccard": 0.4069
+    },
+    {
+      "period": "year_2021",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.4765,
+      "top5Overlap": 165,
+      "top5Count": 297,
+      "top5Jaccard": 0.3846,
+      "top10Overlap": 303,
+      "top10Count": 593,
+      "top10Jaccard": 0.3431
+    },
+    {
+      "period": "year_2022",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.4313,
+      "top5Overlap": 171,
+      "top5Count": 297,
+      "top5Jaccard": 0.4043,
+      "top10Overlap": 305,
+      "top10Count": 593,
+      "top10Jaccard": 0.3462
+    },
+    {
+      "period": "year_2023",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.6003,
+      "top5Overlap": 181,
+      "top5Count": 297,
+      "top5Jaccard": 0.4383,
+      "top10Overlap": 339,
+      "top10Count": 593,
+      "top10Jaccard": 0.4002
+    },
+    {
+      "period": "year_2024",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.5864,
+      "top5Overlap": 175,
+      "top5Count": 297,
+      "top5Jaccard": 0.4177,
+      "top10Overlap": 327,
+      "top10Count": 593,
+      "top10Jaccard": 0.3807
+    },
+    {
+      "period": "year_2025",
+      "commonLakeMonths": 5928,
+      "spearmanRho": 0.62,
+      "top5Overlap": 232,
+      "top5Count": 297,
+      "top5Jaccard": 0.6409,
+      "top10Overlap": 446,
+      "top10Count": 593,
+      "top10Jaccard": 0.6027
+    }
+  ],
+  "syntheticDetails": [
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_growth",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.6108,
+      "rocAucStd": 0.0816,
+      "anomalyLakesMean": 16.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_growth",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.808,
+      "rocAucStd": 0.0663,
+      "anomalyLakesMean": 16.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_growth",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9459,
+      "rocAucStd": 0.0143,
+      "anomalyLakesMean": 16.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_growth",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.5617,
+      "rocAucStd": 0.078,
+      "anomalyLakesMean": 16.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_growth",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.7521,
+      "rocAucStd": 0.0734,
+      "anomalyLakesMean": 16.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_growth",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9303,
+      "rocAucStd": 0.0152,
+      "anomalyLakesMean": 16.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_growth",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.5204,
+      "rocAucStd": 0.0806,
+      "anomalyLakesMean": 16.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_growth",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.6116,
+      "rocAucStd": 0.0864,
+      "anomalyLakesMean": 16.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_growth",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.8202,
+      "rocAucStd": 0.0334,
+      "anomalyLakesMean": 16.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_growth",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.6286,
+      "rocAucStd": 0.0629,
+      "anomalyLakesMean": 16.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_growth",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.8738,
+      "rocAucStd": 0.0291,
+      "anomalyLakesMean": 16.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "gradual_growth",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_growth",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9744,
+      "rocAucStd": 0.0047,
+      "anomalyLakesMean": 16.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7422,
+      "rocAucStd": 0.0869,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9276,
+      "rocAucStd": 0.0674,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9882,
+      "rocAucStd": 0.0051,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7886,
+      "rocAucStd": 0.082,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9444,
+      "rocAucStd": 0.0399,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9874,
+      "rocAucStd": 0.006,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.6688,
+      "rocAucStd": 0.0705,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9388,
+      "rocAucStd": 0.0393,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9769,
+      "rocAucStd": 0.0333,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7196,
+      "rocAucStd": 0.0875,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.932,
+      "rocAucStd": 0.0555,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9857,
+      "rocAucStd": 0.0092,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7921,
+      "rocAucStd": 0.0843,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9534,
+      "rocAucStd": 0.0328,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9857,
+      "rocAucStd": 0.0116,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7117,
+      "rocAucStd": 0.0595,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9344,
+      "rocAucStd": 0.0408,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9832,
+      "rocAucStd": 0.0144,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7267,
+      "rocAucStd": 0.0864,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9202,
+      "rocAucStd": 0.0494,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9853,
+      "rocAucStd": 0.0099,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7908,
+      "rocAucStd": 0.0623,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9361,
+      "rocAucStd": 0.0418,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.985,
+      "rocAucStd": 0.0084,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7179,
+      "rocAucStd": 0.0544,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.929,
+      "rocAucStd": 0.0456,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9814,
+      "rocAucStd": 0.0193,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7106,
+      "rocAucStd": 0.0755,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9418,
+      "rocAucStd": 0.0304,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9851,
+      "rocAucStd": 0.0103,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7749,
+      "rocAucStd": 0.0738,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9443,
+      "rocAucStd": 0.045,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9854,
+      "rocAucStd": 0.0097,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.6599,
+      "rocAucStd": 0.0755,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.941,
+      "rocAucStd": 0.026,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "point_anomaly",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9839,
+      "rocAucStd": 0.0089,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8166,
+      "rocAucStd": 0.0749,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9743,
+      "rocAucStd": 0.0119,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9988,
+      "rocAucStd": 0.0012,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8112,
+      "rocAucStd": 0.037,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9768,
+      "rocAucStd": 0.0074,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9995,
+      "rocAucStd": 0.0007,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7991,
+      "rocAucStd": 0.0563,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9721,
+      "rocAucStd": 0.0086,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/48",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9994,
+      "rocAucStd": 0.0007,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8061,
+      "rocAucStd": 0.0684,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9783,
+      "rocAucStd": 0.0111,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9995,
+      "rocAucStd": 0.0006,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8505,
+      "rocAucStd": 0.0271,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9861,
+      "rocAucStd": 0.0045,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9998,
+      "rocAucStd": 0.0002,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7476,
+      "rocAucStd": 0.0784,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9646,
+      "rocAucStd": 0.0125,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 16/64",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9987,
+      "rocAucStd": 0.0008,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7946,
+      "rocAucStd": 0.07,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.969,
+      "rocAucStd": 0.0094,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9991,
+      "rocAucStd": 0.0005,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.7136,
+      "rocAucStd": 0.0583,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.95,
+      "rocAucStd": 0.0186,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9975,
+      "rocAucStd": 0.0012,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.6732,
+      "rocAucStd": 0.0958,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9006,
+      "rocAucStd": 0.0304,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Corrected 24/64",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 0.9919,
+      "rocAucStd": 0.0034,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8715,
+      "rocAucStd": 0.0517,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9908,
+      "rocAucStd": 0.0065,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "vv_vh_shift",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 1.0,
+      "rocAucStd": 0.0,
+      "anomalyLakesMean": 5.3,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8913,
+      "rocAucStd": 0.0089,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9936,
+      "rocAucStd": 0.003,
+      "anomalyLakesMean": 5.5,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_drop",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 1.0,
+      "rocAucStd": 0.0,
+      "anomalyLakesMean": 5.6,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 1,
+      "replicates": 10,
+      "rocAucMean": 0.8162,
+      "rocAucStd": 0.0386,
+      "anomalyLakesMean": 5.7,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 2,
+      "replicates": 10,
+      "rocAucMean": 0.9824,
+      "rocAucStd": 0.0089,
+      "anomalyLakesMean": 5.1,
+      "untouchedLakesMean": 445.0
+    },
+    {
+      "scenario": "sudden_persistent_step",
+      "method": "Seasonal baseline",
+      "anomalyType": "water_jump",
+      "severitySd": 3,
+      "replicates": 10,
+      "rocAucMean": 1.0,
+      "rocAucStd": 0.0,
+      "anomalyLakesMean": 5.4,
+      "untouchedLakesMean": 445.0
+    }
+  ],
+  "seasonalReviewSample": [
+    {
+      "glId": "GL086866E27775N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.626,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 30.109
+    },
+    {
+      "glId": "GL083791E28641N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2024-08",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.7472,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 29.408
+    },
+    {
+      "glId": "GL083789E28642N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2024-08",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.7006,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 35.679
+    },
+    {
+      "glId": "GL083902E28725N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2021-06",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 1.0209,
+      "imageryVerdict": null,
+      "lowConfidence": false,
+      "areaRatio1925": 0.689
+    },
+    {
+      "glId": "GL083787E28641N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2023-04",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.4734,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 6.379
+    },
+    {
+      "glId": "GL083549E28854N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2023-07",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.8658,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 6.937
+    },
+    {
+      "glId": "GL086871E27771N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.3406,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 17.91
+    },
+    {
+      "glId": "GL083928E28751N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2021-06",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.6145,
+      "imageryVerdict": null,
+      "lowConfidence": false,
+      "areaRatio1925": 1.547
+    },
+    {
+      "glId": "GL086867E27778N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.5908,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 4.239
+    },
+    {
+      "glId": "GL083959E28802N",
+      "rankingBasis": "overall_mean_score",
+      "peakMonth": "2021-06",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.6752,
+      "imageryVerdict": null,
+      "lowConfidence": false,
+      "areaRatio1925": 1.125
+    },
+    {
+      "glId": "GL086866E27775N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.626,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 30.109
+    },
+    {
+      "glId": "GL083791E28641N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2024-08",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.7472,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 29.408
+    },
+    {
+      "glId": "GL086867E27778N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.5908,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 4.239
+    },
+    {
+      "glId": "GL086871E27771N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.3406,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 17.91
+    },
+    {
+      "glId": "GL083789E28642N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2024-08",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.7006,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 35.679
+    },
+    {
+      "glId": "GL086869E27767N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-10",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.2781,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 9.577
+    },
+    {
+      "glId": "GL086583E27963N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-11",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.2008,
+      "imageryVerdict": null,
+      "lowConfidence": false,
+      "areaRatio1925": 0.741
+    },
+    {
+      "glId": "GL086795E27980N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2024-10",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.632,
+      "imageryVerdict": null,
+      "lowConfidence": false,
+      "areaRatio1925": 1.305
+    },
+    {
+      "glId": "GL086891E27883N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2025-10",
+      "pattern": "sustained",
+      "meanSignedAreaDiff": 0.0633,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 2.968
+    },
+    {
+      "glId": "GL083787E28641N",
+      "rankingBasis": "2024_2025_mean_score",
+      "peakMonth": "2023-04",
+      "pattern": "neither (no single month or 3-month run)",
+      "meanSignedAreaDiff": 0.4734,
+      "imageryVerdict": null,
+      "lowConfidence": true,
+      "areaRatio1925": 6.379
+    }
+  ]
+}

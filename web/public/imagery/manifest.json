@@ -1,0 +1,262 @@
+{
+  "generatedFrom": "featured_lake_imagery_manifest.csv",
+  "sensor": "COPERNICUS/S2_SR_HARMONIZED (true color B4/B3/B2, Sep-Nov median)",
+  "frameCount": 21,
+  "lakes": {
+    "GL086925E27898N": {
+      "glId": "GL086925E27898N",
+      "bounds": [
+        86.9057155,
+        27.888198,
+        86.9421871,
+        27.9092186
+      ],
+      "width": 406,
+      "height": 234,
+      "scaleM": 10.0,
+      "season": "Sep-Nov",
+      "stretch": {
+        "min": 0.0,
+        "max": 3500.0,
+        "gamma": 1.35
+      },
+      "cloudProbMax": 40.0,
+      "maskSnow": false,
+      "frames": {
+        "2019": {
+          "year": 2019,
+          "url": "imagery/GL086925E27898N/2019.png",
+          "sceneCount": 14,
+          "validPixelPct": 99.1,
+          "firstSceneDate": "2019-09-05",
+          "lastSceneDate": "2019-11-29",
+          "sizeBytes": 191300
+        },
+        "2020": {
+          "year": 2020,
+          "url": "imagery/GL086925E27898N/2020.png",
+          "sceneCount": 17,
+          "validPixelPct": 97.77,
+          "firstSceneDate": "2020-09-04",
+          "lastSceneDate": "2020-11-28",
+          "sizeBytes": 188667
+        },
+        "2021": {
+          "year": 2021,
+          "url": "imagery/GL086925E27898N/2021.png",
+          "sceneCount": 15,
+          "validPixelPct": 99.89,
+          "firstSceneDate": "2021-09-04",
+          "lastSceneDate": "2021-11-28",
+          "sizeBytes": 192187
+        },
+        "2022": {
+          "year": 2022,
+          "url": "imagery/GL086925E27898N/2022.png",
+          "sceneCount": 12,
+          "validPixelPct": 98.27,
+          "firstSceneDate": "2022-09-24",
+          "lastSceneDate": "2022-11-28",
+          "sizeBytes": 190106
+        },
+        "2023": {
+          "year": 2023,
+          "url": "imagery/GL086925E27898N/2023.png",
+          "sceneCount": 15,
+          "validPixelPct": 99.75,
+          "firstSceneDate": "2023-09-04",
+          "lastSceneDate": "2023-11-28",
+          "sizeBytes": 194498
+        },
+        "2024": {
+          "year": 2024,
+          "url": "imagery/GL086925E27898N/2024.png",
+          "sceneCount": 16,
+          "validPixelPct": 100.0,
+          "firstSceneDate": "2024-09-03",
+          "lastSceneDate": "2024-11-27",
+          "sizeBytes": 180859
+        },
+        "2025": {
+          "year": 2025,
+          "url": "imagery/GL086925E27898N/2025.png",
+          "sceneCount": 17,
+          "validPixelPct": 100.0,
+          "firstSceneDate": "2025-09-03",
+          "lastSceneDate": "2025-11-27",
+          "sizeBytes": 109705
+        }
+      }
+    },
+    "GL084485E28488N": {
+      "glId": "GL084485E28488N",
+      "bounds": [
+        84.4720896,
+        28.4737199,
+        84.5011052,
+        28.5036338
+      ],
+      "width": 323,
+      "height": 333,
+      "scaleM": 10.0,
+      "season": "Sep-Nov",
+      "stretch": {
+        "min": 0.0,
+        "max": 3500.0,
+        "gamma": 1.35
+      },
+      "cloudProbMax": 40.0,
+      "maskSnow": false,
+      "frames": {
+        "2019": {
+          "year": 2019,
+          "url": "imagery/GL084485E28488N/2019.png",
+          "sceneCount": 12,
+          "validPixelPct": 99.95,
+          "firstSceneDate": "2019-09-08",
+          "lastSceneDate": "2019-11-27",
+          "sizeBytes": 237706
+        },
+        "2020": {
+          "year": 2020,
+          "url": "imagery/GL084485E28488N/2020.png",
+          "sceneCount": 14,
+          "validPixelPct": 100.0,
+          "firstSceneDate": "2020-09-02",
+          "lastSceneDate": "2020-11-21",
+          "sizeBytes": 236675
+        },
+        "2021": {
+          "year": 2021,
+          "url": "imagery/GL084485E28488N/2021.png",
+          "sceneCount": 13,
+          "validPixelPct": 99.98,
+          "firstSceneDate": "2021-09-02",
+          "lastSceneDate": "2021-11-21",
+          "sizeBytes": 235995
+        },
+        "2022": {
+          "year": 2022,
+          "url": "imagery/GL084485E28488N/2022.png",
+          "sceneCount": 15,
+          "validPixelPct": 99.99,
+          "firstSceneDate": "2022-09-12",
+          "lastSceneDate": "2022-11-26",
+          "sizeBytes": 212468
+        },
+        "2023": {
+          "year": 2023,
+          "url": "imagery/GL084485E28488N/2023.png",
+          "sceneCount": 16,
+          "validPixelPct": 100.0,
+          "firstSceneDate": "2023-09-02",
+          "lastSceneDate": "2023-11-26",
+          "sizeBytes": 236260
+        },
+        "2024": {
+          "year": 2024,
+          "url": "imagery/GL084485E28488N/2024.png",
+          "sceneCount": 14,
+          "validPixelPct": 99.99,
+          "firstSceneDate": "2024-09-11",
+          "lastSceneDate": "2024-11-30",
+          "sizeBytes": 236359
+        },
+        "2025": {
+          "year": 2025,
+          "url": "imagery/GL084485E28488N/2025.png",
+          "sceneCount": 19,
+          "validPixelPct": 99.98,
+          "firstSceneDate": "2025-09-06",
+          "lastSceneDate": "2025-11-30",
+          "sizeBytes": 222093
+        }
+      }
+    },
+    "GL083851E28690N": {
+      "glId": "GL083851E28690N",
+      "bounds": [
+        83.8331179,
+        28.6678458,
+        83.8722845,
+        28.7136599
+      ],
+      "width": 436,
+      "height": 510,
+      "scaleM": 10.0,
+      "season": "Sep-Nov",
+      "stretch": {
+        "min": 0.0,
+        "max": 3500.0,
+        "gamma": 1.35
+      },
+      "cloudProbMax": 40.0,
+      "maskSnow": false,
+      "frames": {
+        "2019": {
+          "year": 2019,
+          "url": "imagery/GL083851E28690N/2019.png",
+          "sceneCount": 13,
+          "validPixelPct": 98.04,
+          "firstSceneDate": "2019-09-03",
+          "lastSceneDate": "2019-11-27",
+          "sizeBytes": 348681
+        },
+        "2020": {
+          "year": 2020,
+          "url": "imagery/GL083851E28690N/2020.png",
+          "sceneCount": 13,
+          "validPixelPct": 99.99,
+          "firstSceneDate": "2020-09-02",
+          "lastSceneDate": "2020-11-21",
+          "sizeBytes": 402839
+        },
+        "2021": {
+          "year": 2021,
+          "url": "imagery/GL083851E28690N/2021.png",
+          "sceneCount": 15,
+          "validPixelPct": 99.97,
+          "firstSceneDate": "2021-09-02",
+          "lastSceneDate": "2021-11-26",
+          "sizeBytes": 212902
+        },
+        "2022": {
+          "year": 2022,
+          "url": "imagery/GL083851E28690N/2022.png",
+          "sceneCount": 15,
+          "validPixelPct": 99.91,
+          "firstSceneDate": "2022-09-12",
+          "lastSceneDate": "2022-11-26",
+          "sizeBytes": 114868
+        },
+        "2023": {
+          "year": 2023,
+          "url": "imagery/GL083851E28690N/2023.png",
+          "sceneCount": 14,
+          "validPixelPct": 100.0,
+          "firstSceneDate": "2023-09-02",
+          "lastSceneDate": "2023-11-26",
+          "sizeBytes": 308627
+        },
+        "2024": {
+          "year": 2024,
+          "url": "imagery/GL083851E28690N/2024.png",
+          "sceneCount": 14,
+          "validPixelPct": 99.98,
+          "firstSceneDate": "2024-09-11",
+          "lastSceneDate": "2024-11-30",
+          "sizeBytes": 387654
+        },
+        "2025": {
+          "year": 2025,
+          "url": "imagery/GL083851E28690N/2025.png",
+          "sceneCount": 18,
+          "validPixelPct": 99.99,
+          "firstSceneDate": "2025-09-06",
+          "lastSceneDate": "2025-11-30",
+          "sizeBytes": 278887
+        }
+      }
+    }
+  }
+}

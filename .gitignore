@@ -1,0 +1,8 @@
+# Python / Node / Local Raw Data
+node_modules/
+web/node_modules/
+web/dist/
+web/data_raw/
+__pycache__/
+*.pyc
+.DS_Store

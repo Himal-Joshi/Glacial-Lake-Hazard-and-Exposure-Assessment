@@ -79,7 +79,7 @@ flowchart LR
 
 ## Key Verified Results
 
-- **Study inventory:** 494 glacial lakes across Koshi (355), Gandaki (135), and Karnali (4) — joined 1-to-1 on `(GL_ID, date)` with the multi-sensor source snapshot (`aviskarrr/multisensor-glof` `main`, commit `6dba6b21`), including lake-level anomaly percentile summaries (`<45`, `45–50`, `50–55`, `55–60`, `≥60` classes) and `≥90th %ile` month counts.
+- **Study inventory:** 494 glacial lakes across Koshi (355), Gandaki (135), and Karnali (4) — joined 1-to-1 on `(GL_ID, date)` with the multi-sensor source snapshot (`aviskarrr/multisensor-glof` `main`, commit `6dba6b21`), including lake-level anomaly percentile summaries (`<45`, `45–50`, `50–55`, `55–60`, `≥60` classes) and `≥90th percentile` month counts.
 - **Low-confidence area estimates:** **252 / 494** lakes (51.0%) differ by `> 2×` or `< 0.5×` from inventory area using 2019–2025 median Sentinel-2 water area (**241 / 494** over 2015–2025). Flagged explicitly and excluded from change rankings.
 - **Model comparison (exploratory 2023 synthetic tests):** Leave-one-year-out **seasonal baseline scored higher overall** than the selected leakage-safe LSTM autoencoder (`latent16_hidden48`) — composite ROC-AUC **0.8704** vs **0.8472** (while LSTM achieved lower 4-feature reconstruction MSE: `0.42918` vs `0.57855`). Because 2023 data also guided early stopping and selection, these tests are exploratory.
 - **Featured offline Sentinel-2 imagery:** 21 fixed-extent Sep–Nov true-color composites (`2019–2025`, 10 m, 97.8%–100.0% valid pixels) for `GL086925E27898N` (Imja*), `GL084485E28488N` (Thulagi*), and `GL083851E28690N` (Tilicho*).  

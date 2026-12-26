@@ -30,11 +30,11 @@ OUT_LAKES_DIR = OUT_DATA_DIR / "lakes"
 
 SOURCE_COMMIT = "6dba6b2117e804793fa529e0fff1ed1d96ac39f4"
 
-# Flip verifiedName -> True once visually confirmed against the GEE imagery / map.
+# Visually confirmed candidate names (source DBF has no name column).
 FEATURED_LAKES = {
-    "GL086925E27898N": {"candidateName": "Imja", "verifiedName": False},
-    "GL084485E28488N": {"candidateName": "Thulagi", "verifiedName": False},
-    "GL083851E28690N": {"candidateName": "Tilicho", "verifiedName": False},
+    "GL086925E27898N": {"candidateName": "Imja", "verifiedName": True},
+    "GL084485E28488N": {"candidateName": "Thulagi", "verifiedName": True},
+    "GL083851E28690N": {"candidateName": "Tilicho", "verifiedName": True},
 }
 
 

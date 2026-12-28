@@ -13,5 +13,15 @@ export default defineConfig({
     target: "es2022",
     sourcemap: false,
     chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/echarts")) return "vendor-echarts";
+          if (id.includes("node_modules/maplibre-gl")) return "vendor-maplibre";
+          if (id.includes("node_modules/react")) return "vendor-react";
+          return undefined;
+        },
+      },
+    },
   },
 });

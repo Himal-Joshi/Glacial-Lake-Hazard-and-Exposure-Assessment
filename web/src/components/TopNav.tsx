@@ -1,4 +1,6 @@
 import React from "react";
+import type { OfflineCacheStatus } from "../lib/offlineCache";
+import { formatBytes } from "../lib/offlineCache";
 
 export type RouteKey = "map" | "lake" | "compare" | "how" | "limitations";
 
@@ -6,14 +8,20 @@ interface TopNavProps {
   route: RouteKey;
   lastLakeId: string;
   offlineMode: boolean;
+  cacheStatus: OfflineCacheStatus | null;
+  isCaching: boolean;
   onToggleOffline: () => void;
+  onClearCache: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
   route,
   lastLakeId,
   offlineMode,
+  cacheStatus,
+  isCaching,
   onToggleOffline,
+  onClearCache,
 }) => {
   const items: { key: RouteKey; label: string; href: string }[] = [
     { key: "map", label: "Map", href: "#/" },
@@ -22,6 +30,15 @@ export const TopNav: React.FC<TopNavProps> = ({
     { key: "how", label: "How it works", href: "#/how-it-works" },
     { key: "limitations", label: "Limitations", href: "#/limitations" },
   ];
+
+  const isCached = Boolean(cacheStatus?.ready);
+  const cachedTileNote =
+    cacheStatus && cacheStatus.tilesCached > 0
+      ? ` + ${cacheStatus.tilesCached} tiles`
+      : "";
+  const cacheTitle = isCached
+    ? `Offline cache ready (${cacheStatus?.dataCached}/${cacheStatus?.dataTotal} datasets, ${cacheStatus?.imageryCached}/${cacheStatus?.imageryTotal} images${cachedTileNote}, ${formatBytes(cacheStatus?.estimatedBytes ?? 0)})`
+    : "Click while online to download all lake data, imagery, and study-area map tiles into browser cache";
 
   return (
     <header className="site-header">
@@ -67,19 +84,41 @@ export const TopNav: React.FC<TopNavProps> = ({
         </nav>
 
         <div className="header-actions">
+          {isCached && !isCaching && (
+            <button
+              type="button"
+              className="cache-clear-btn"
+              onClick={onClearCache}
+              title={`Clear browser offline cache (${formatBytes(cacheStatus?.estimatedBytes ?? 0)})`}
+            >
+              Cached ✓{cacheStatus?.estimatedBytes ? ` · ${formatBytes(cacheStatus.estimatedBytes)}` : ""}
+            </button>
+          )}
           <button
             type="button"
             className="net-toggle"
             aria-pressed={offlineMode}
+            disabled={isCaching}
             onClick={onToggleOffline}
+            title={cacheTitle}
             aria-label={
-              offlineMode
-                ? "Offline Atlas mode active. Switch to online basemaps"
-                : "Online basemaps active. Switch to Offline Atlas mode"
+              isCaching
+                ? "Caching resources for offline use"
+                : offlineMode
+                  ? "Offline Atlas mode active. Switch to online maps"
+                  : isCached
+                    ? "Online maps active (offline cache ready). Switch to Offline Atlas mode"
+                    : "Online maps active. Click to cache all resources and switch to Offline Atlas mode"
             }
           >
-            <span className="net-dot" aria-hidden="true" />
-            <span>{offlineMode ? "Offline Atlas" : "Online Maps"}</span>
+            <span className={`net-dot ${isCaching ? "pulsing" : ""}`} aria-hidden="true" />
+            <span>
+              {isCaching
+                ? "Caching…"
+                : offlineMode
+                  ? "Offline Atlas"
+                  : "Offline Maps"}
+            </span>
           </button>
         </div>
       </div>

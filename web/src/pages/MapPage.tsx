@@ -27,6 +27,7 @@ import type {
   LakeSummary,
   MapMeasure,
 } from "../types";
+import type { TileBasemapMode } from "../lib/offlineCache";
 import { LakeChart } from "../components/LakeChart";
 
 interface MapPageProps {
@@ -35,6 +36,9 @@ interface MapPageProps {
   imagery: ImageryManifest;
   offlineMode: boolean;
   autoOfflineReason: string | null;
+  basemap: BasemapMode;
+  cachedTileModes: Record<TileBasemapMode, number> | null;
+  onBasemapChange: (mode: BasemapMode) => void;
   onTileFallback: () => void;
   onSelectLakeForNav: (glId: string) => void;
 }
@@ -44,12 +48,43 @@ const NEPAL_BOUNDS: [[number, number], [number, number]] = [
   [87.2, 29.6],
 ];
 
+// Keep colored bubbles visible on zoomed-in maps whenever a lake's polygon
+// would be smaller than ~22 px across at latitude ~28°N (m/px ≈ 138220 / 2^z).
+// Larger lakes drop their dot cleanly once their polygon is big enough to read.
+function buildZoomedDotThresholdExpr(
+  selectedId: string | null,
+  smallVal: number,
+  selectedVal: number,
+): maplibregl.ExpressionSpecification {
+  const sel = selectedId ?? "";
+  const stopExpr = (maxAreaKm2: number) => [
+    "case",
+    ["<", ["get", "areaKm2"], maxAreaKm2],
+    ["case", ["==", ["get", "glId"], sel], selectedVal, smallVal],
+    0,
+  ];
+  return [
+    "step",
+    ["zoom"],
+    stopExpr(20),
+    11, stopExpr(2.2),
+    12, stopExpr(0.55),
+    13, stopExpr(0.14),
+    14, stopExpr(0.035),
+    15, stopExpr(0.009),
+    16, 0,
+  ] as unknown as maplibregl.ExpressionSpecification;
+}
+
 export const MapPage: React.FC<MapPageProps> = ({
   index,
   geoJson,
   imagery,
   offlineMode,
   autoOfflineReason,
+  basemap,
+  cachedTileModes,
+  onBasemapChange,
   onTileFallback,
   onSelectLakeForNav,
 }) => {
@@ -57,8 +92,9 @@ export const MapPage: React.FC<MapPageProps> = ({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const styleReadyRef = useRef(false);
   const prevBasemapRef = useRef<BasemapMode | null>(null);
+  const offlineModeRef = useRef(offlineMode);
+  offlineModeRef.current = offlineMode;
 
-  const [basemap, setBasemap] = useState<BasemapMode>(offlineMode ? "offline" : "satellite");
   const [measure, setMeasure] = useState<MapMeasure>("lstmPct");
   const [clusterMode, setClusterMode] = useState<boolean>(true);
   const [search, setSearch] = useState("");
@@ -71,7 +107,19 @@ export const MapPage: React.FC<MapPageProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<LakeDetail | null>(null);
 
-  const effectiveBasemap: BasemapMode = offlineMode ? "offline" : basemap;
+  const isModeCached = (mode: BasemapMode) =>
+    mode === "offline" || (cachedTileModes ? cachedTileModes[mode] > 0 : false);
+
+  const effectiveBasemap: BasemapMode = (() => {
+    if (!offlineMode) return basemap;
+    if (basemap !== "offline" && isModeCached(basemap)) return basemap;
+    if (cachedTileModes) {
+      for (const candidate of ["satellite", "terrain", "plain"] as TileBasemapMode[]) {
+        if (cachedTileModes[candidate] > 0) return candidate;
+      }
+    }
+    return "offline";
+  })();
 
   const lakeMap = useMemo(() => {
     const m = new Map<string, LakeSummary>();
@@ -278,6 +326,36 @@ export const MapPage: React.FC<MapPageProps> = ({
           ],
         },
       });
+      // Keep colored bubbles visible for smaller lakes when zoomed in past z=9.5
+      // so tiny lakes (<~22 px polygon) remain visible and clickable at every zoom.
+      map.addLayer({
+        id: "lakes-zoomed-dots",
+        type: "circle",
+        source: "lakes-pts-raw",
+        minzoom: 9.5,
+        paint: {
+          "circle-color": buildColorExpression(measure) as maplibregl.ExpressionSpecification,
+          "circle-radius": buildZoomedDotThresholdExpr(selectedId, 5.8, 8.8),
+          "circle-opacity": buildZoomedDotThresholdExpr(selectedId, 0.92, 1),
+          "circle-stroke-opacity": buildZoomedDotThresholdExpr(selectedId, 1, 1),
+          "circle-stroke-color": [
+            "case",
+            ["==", ["get", "glId"], selectedId ?? ""],
+            "#14b8a6",
+            ["==", ["get", "lowConfidence"], true],
+            "#b45309",
+            "#0f1f2e",
+          ],
+          "circle-stroke-width": [
+            "case",
+            ["==", ["get", "glId"], selectedId ?? ""],
+            2.6,
+            ["==", ["get", "lowConfidence"], true],
+            1.5,
+            1.0,
+          ],
+        },
+      });
     }
 
     if (!map.getSource("lakes-pts")) {
@@ -376,7 +454,7 @@ export const MapPage: React.FC<MapPageProps> = ({
 
     let tileErrors = 0;
     map.on("error", (evt) => {
-      if (effectiveBasemap !== "offline" && evt.error) {
+      if (!offlineModeRef.current && effectiveBasemap !== "offline" && evt.error) {
         const msg = String(evt.error.message || "");
         if (/fetch|network|tile|failed/i.test(msg)) {
           tileErrors += 1;
@@ -410,10 +488,11 @@ export const MapPage: React.FC<MapPageProps> = ({
       }
     };
     map.on("click", "lakes-overview-dots", onSelectFeature);
+    map.on("click", "lakes-zoomed-dots", onSelectFeature);
     map.on("click", "lakes-unclustered", onSelectFeature);
     map.on("click", "lakes-poly-fill", onSelectFeature);
 
-    for (const layerId of ["lakes-clusters", "lakes-overview-dots", "lakes-unclustered", "lakes-poly-fill"]) {
+    for (const layerId of ["lakes-clusters", "lakes-overview-dots", "lakes-zoomed-dots", "lakes-unclustered", "lakes-poly-fill"]) {
       map.on("mouseenter", layerId, () => {
         map.getCanvas().style.cursor = "pointer";
       });
@@ -470,6 +549,28 @@ export const MapPage: React.FC<MapPageProps> = ({
         ["==", ["get", "lowConfidence"], true],
         1.4,
         0.8,
+      ]);
+    }
+    if (map.getLayer("lakes-zoomed-dots")) {
+      map.setPaintProperty("lakes-zoomed-dots", "circle-color", colorExpr);
+      map.setPaintProperty("lakes-zoomed-dots", "circle-radius", buildZoomedDotThresholdExpr(selectedId, 5.8, 8.8));
+      map.setPaintProperty("lakes-zoomed-dots", "circle-opacity", buildZoomedDotThresholdExpr(selectedId, 0.92, 1));
+      map.setPaintProperty("lakes-zoomed-dots", "circle-stroke-opacity", buildZoomedDotThresholdExpr(selectedId, 1, 1));
+      map.setPaintProperty("lakes-zoomed-dots", "circle-stroke-color", [
+        "case",
+        ["==", ["get", "glId"], selectedId ?? ""],
+        "#14b8a6",
+        ["==", ["get", "lowConfidence"], true],
+        "#b45309",
+        "#0f1f2e",
+      ]);
+      map.setPaintProperty("lakes-zoomed-dots", "circle-stroke-width", [
+        "case",
+        ["==", ["get", "glId"], selectedId ?? ""],
+        2.6,
+        ["==", ["get", "lowConfidence"], true],
+        1.5,
+        1.0,
       ]);
     }
     for (const cid of ["lakes-clusters", "lakes-cluster-count", "lakes-unclustered"]) {
@@ -721,25 +822,33 @@ export const MapPage: React.FC<MapPageProps> = ({
           <div>
             <p className="panel-heading">Basemap</p>
             <div className="seg-group four" role="group" aria-label="Basemap layer">
-              {(["satellite", "terrain", "plain", "offline"] as BasemapMode[]).map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  disabled={offlineMode && b !== "offline"}
-                  className={`seg-btn ${effectiveBasemap === b ? "active" : ""}`}
-                  aria-pressed={effectiveBasemap === b}
-                  onClick={() => setBasemap(b)}
-                  style={{ fontSize: "0.74rem", paddingInline: "0.2rem" }}
-                >
-                  {b === "satellite"
-                    ? "Sat"
-                    : b === "terrain"
-                      ? "Topo"
-                      : b === "plain"
-                        ? "Plain"
-                        : "Off"}
-                </button>
-              ))}
+              {(["satellite", "terrain", "plain", "offline"] as BasemapMode[]).map((b) => {
+                const disabled = offlineMode && !isModeCached(b);
+                const cachedHint =
+                  offlineMode && b !== "offline" && isModeCached(b)
+                    ? " (cached in browser)"
+                    : "";
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    disabled={disabled}
+                    title={disabled ? "Not cached yet for offline use" : `${b}${cachedHint}`}
+                    className={`seg-btn ${effectiveBasemap === b ? "active" : ""}`}
+                    aria-pressed={effectiveBasemap === b}
+                    onClick={() => onBasemapChange(b)}
+                    style={{ fontSize: "0.74rem", paddingInline: "0.2rem" }}
+                  >
+                    {b === "satellite"
+                      ? "Sat"
+                      : b === "terrain"
+                        ? "Topo"
+                        : b === "plain"
+                          ? "Plain"
+                          : "Off"}
+                  </button>
+                );
+              })}
             </div>
             {imagery.frameCount > 0 && (
               <label

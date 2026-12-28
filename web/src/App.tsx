@@ -1,11 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   loadGeoJson,
   loadImageryManifest,
   loadIndex,
   loadModelResults,
 } from "./data";
+import {
+  cacheAllForOffline,
+  clearOfflineCache,
+  formatBytes,
+  getOfflineCacheStatus,
+  isOfflineCacheSupported,
+  type OfflineCacheProgress,
+  type OfflineCacheStatus,
+  type TileBasemapMode,
+} from "./lib/offlineCache";
 import type {
+  BasemapMode,
   DataIndex,
   ImageryManifest,
   LakeFeatureCollection,
@@ -52,12 +63,20 @@ export const App: React.FC = () => {
   const [autoOfflineReason, setAutoOfflineReason] = useState<string | null>(
     () => (!navigator.onLine ? "Browser offline — showing Offline Atlas" : null),
   );
+  const [activeBasemap, setActiveBasemap] = useState<BasemapMode>(() =>
+    navigator.onLine ? "satellite" : "offline",
+  );
 
   const [index, setIndex] = useState<DataIndex | null>(null);
   const [geoJson, setGeoJson] = useState<LakeFeatureCollection | null>(null);
   const [imagery, setImagery] = useState<ImageryManifest | null>(null);
   const [modelResults, setModelResults] = useState<ModelResults | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [cacheStatus, setCacheStatus] = useState<OfflineCacheStatus | null>(null);
+  const [cacheProgress, setCacheProgress] = useState<OfflineCacheProgress | null>(null);
+  const [isCaching, setIsCaching] = useState<boolean>(false);
+  const cacheAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const onHash = () => {
@@ -70,9 +89,10 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.title = route.key === "lake" && route.lakeId
-      ? `${route.lakeId} Timeline | Nepal Glacial Lake Atlas`
-      : TITLES[route.key];
+    document.title =
+      route.key === "lake" && route.lakeId
+        ? `${route.lakeId} Timeline | Nepal Glacial Lake Atlas`
+        : TITLES[route.key];
   }, [route]);
 
   useEffect(() => {
@@ -110,15 +130,147 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const handleToggleOffline = () => {
-    setOfflineMode((prev) => !prev);
+  const refreshCacheStatus = useCallback(async () => {
+    if (!index || !imagery) return;
+    const st = await getOfflineCacheStatus(index, imagery);
+    setCacheStatus(st);
+  }, [index, imagery]);
+
+  useEffect(() => {
+    refreshCacheStatus();
+  }, [refreshCacheStatus]);
+
+  useEffect(() => {
+    return () => {
+      cacheAbortRef.current?.abort();
+    };
+  }, []);
+
+  const startOfflineCache = useCallback(async () => {
+    if (!index || !imagery || isCaching || !isOfflineCacheSupported()) {
+      setOfflineMode(true);
+      return;
+    }
+    const tileMode: TileBasemapMode = activeBasemap === "offline" ? "satellite" : activeBasemap;
+    const controller = new AbortController();
+    cacheAbortRef.current = controller;
+    setIsCaching(true);
     setAutoOfflineReason(null);
+    try {
+      const result = await cacheAllForOffline(
+        index,
+        imagery,
+        tileMode,
+        (prog) => setCacheProgress(prog),
+        controller.signal,
+      );
+      if (controller.signal.aborted) {
+        setCacheProgress(null);
+        return;
+      }
+      await refreshCacheStatus();
+      setOfflineMode(true);
+      setActiveBasemap(tileMode);
+      setAutoOfflineReason(
+        result.failed > 0
+          ? `Offline cache ready (${result.failed} skipped) — using cached ${tileMode} maps`
+          : `All resources cached in browser (${formatBytes(result.bytes)}) — Offline Atlas active`,
+      );
+      window.setTimeout(() => {
+        setCacheProgress((curr) => (curr?.phase === "done" ? null : curr));
+      }, 4500);
+    } catch (err) {
+      setCacheProgress({
+        phase: "error",
+        label: err instanceof Error ? err.message : "Failed to cache resources",
+        done: 0,
+        total: 0,
+        bytes: 0,
+        failed: 1,
+      });
+      setOfflineMode(true);
+    } finally {
+      setIsCaching(false);
+      cacheAbortRef.current = null;
+    }
+  }, [index, imagery, isCaching, activeBasemap, refreshCacheStatus]);
+
+  const handleToggleOffline = () => {
+    if (isCaching) return;
+    if (offlineMode) {
+      setOfflineMode(false);
+      setAutoOfflineReason(null);
+      return;
+    }
+    // When clicking Offline Maps while online, cache every resource first so offline mode actually works.
+    if (navigator.onLine && index && imagery && isOfflineCacheSupported() && !cacheStatus?.ready) {
+      void startOfflineCache();
+      return;
+    }
+    setOfflineMode(true);
+    setAutoOfflineReason(
+      cacheStatus?.ready
+        ? "Offline Atlas active — serving all data, imagery & tiles from browser cache"
+        : null,
+    );
+  };
+
+  const handleCancelCaching = () => {
+    cacheAbortRef.current?.abort();
+    setIsCaching(false);
+    setCacheProgress(null);
+  };
+
+  const handleClearCache = async () => {
+    if (!window.confirm("Clear all cached offline datasets, imagery, and map tiles from this browser?")) {
+      return;
+    }
+    await clearOfflineCache();
+    await refreshCacheStatus();
+    setCacheProgress(null);
+    setAutoOfflineReason("Browser offline cache cleared");
+    window.setTimeout(() => setAutoOfflineReason(null), 3000);
   };
 
   const handleTileFallback = () => {
     setOfflineMode(true);
     setAutoOfflineReason("Basemap tiles unreachable — switched to Offline Atlas");
   };
+
+  const pct =
+    cacheProgress && cacheProgress.total > 0
+      ? Math.min(100, Math.round((cacheProgress.done / cacheProgress.total) * 100))
+      : 0;
+
+  const progressBanner = cacheProgress && (
+    <div
+      className={`cache-progress-banner ${cacheProgress.phase === "error" ? "is-error" : ""} ${cacheProgress.phase === "done" ? "is-done" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="cache-progress-row">
+        <span className="cache-progress-label">{cacheProgress.label}</span>
+        <span className="mono tabular cache-progress-stats">
+          {cacheProgress.total > 0 ? `${cacheProgress.done}/${cacheProgress.total} (${pct}%)` : ""}
+          {cacheProgress.bytes > 0 ? ` · ${formatBytes(cacheProgress.bytes)}` : ""}
+        </span>
+        {isCaching ? (
+          <button type="button" className="chip-btn" onClick={handleCancelCaching}>
+            Cancel
+          </button>
+        ) : (
+          <button type="button" className="chip-btn" onClick={() => setCacheProgress(null)}>
+            Dismiss
+          </button>
+        )}
+      </div>
+      {cacheProgress.total > 0 && (
+        <div className="cache-progress-track" aria-hidden="true">
+          <div className="cache-progress-fill" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+    </div>
+  );
 
   if (error) {
     return (
@@ -127,7 +279,10 @@ export const App: React.FC = () => {
           route={route.key}
           lastLakeId={lastLakeId}
           offlineMode={offlineMode}
+          cacheStatus={cacheStatus}
+          isCaching={isCaching}
           onToggleOffline={handleToggleOffline}
+          onClearCache={handleClearCache}
         />
         <main id="main-content" className="page-container">
           <div className="callout callout-warn" role="alert">
@@ -147,7 +302,10 @@ export const App: React.FC = () => {
           route={route.key}
           lastLakeId={lastLakeId}
           offlineMode={offlineMode}
+          cacheStatus={cacheStatus}
+          isCaching={isCaching}
           onToggleOffline={handleToggleOffline}
+          onClearCache={handleClearCache}
         />
         <main id="main-content" className="page-container">
           <p className="page-subtitle">Loading glacial lake atlas data (494 lakes)…</p>
@@ -156,9 +314,10 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeLakeId = route.lakeId && index.lakes.some((l) => l.glId === route.lakeId)
-    ? route.lakeId
-    : lastLakeId;
+  const activeLakeId =
+    route.lakeId && index.lakes.some((l) => l.glId === route.lakeId)
+      ? route.lakeId
+      : lastLakeId;
 
   return (
     <div className="app-shell">
@@ -166,8 +325,12 @@ export const App: React.FC = () => {
         route={route.key}
         lastLakeId={activeLakeId}
         offlineMode={offlineMode}
+        cacheStatus={cacheStatus}
+        isCaching={isCaching}
         onToggleOffline={handleToggleOffline}
+        onClearCache={handleClearCache}
       />
+      {progressBanner}
       <main id="main-content" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         {route.key === "map" && (
           <MapPage
@@ -176,6 +339,9 @@ export const App: React.FC = () => {
             imagery={imagery}
             offlineMode={offlineMode}
             autoOfflineReason={autoOfflineReason}
+            basemap={activeBasemap}
+            cachedTileModes={cacheStatus?.cachedTileModes ?? null}
+            onBasemapChange={setActiveBasemap}
             onTileFallback={handleTileFallback}
             onSelectLakeForNav={(id) => setLastLakeId(id)}
           />

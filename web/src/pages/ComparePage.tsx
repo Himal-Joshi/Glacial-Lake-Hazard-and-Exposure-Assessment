@@ -12,7 +12,41 @@ import type {
 import { PolygonSvgOverlay } from "../components/ImageryFrame";
 import { LakeChart } from "../components/LakeChart";
 
-type TabKey = "two-lakes" | "two-years" | "models";
+type TabKey = "all-lakes" | "two-lakes" | "two-years" | "models";
+
+type SortKey =
+  | "glId"
+  | "basin"
+  | "elevationM"
+  | "invAreaKm2"
+  | "medArea1925Km2"
+  | "areaRatio1925"
+  | "sepNovDeltaKm2"
+  | "s2CoveragePct1925"
+  | "lstmMeanPct"
+  | "seasonalMeanPct"
+  | "lstmHighMonths";
+
+type ScatterMetricKey =
+  | "lstmMeanPct"
+  | "seasonalMeanPct"
+  | "invAreaKm2"
+  | "medArea1925Km2"
+  | "sepNovDeltaKm2"
+  | "elevationM"
+  | "s2CoveragePct1925"
+  | "lstmHighMonths";
+
+const SCATTER_METRICS: { key: ScatterMetricKey; label: string; unit: string; digits: number }[] = [
+  { key: "lstmMeanPct", label: "LSTM mean percentile", unit: "pct", digits: 1 },
+  { key: "seasonalMeanPct", label: "Seasonal mean percentile", unit: "pct", digits: 1 },
+  { key: "invAreaKm2", label: "Inventory area", unit: "km²", digits: 3 },
+  { key: "medArea1925Km2", label: "2019–25 median S2 area", unit: "km²", digits: 3 },
+  { key: "sepNovDeltaKm2", label: "Sep–Nov 2019→2025 Δ area", unit: "km²", digits: 3 },
+  { key: "elevationM", label: "Elevation", unit: "m", digits: 0 },
+  { key: "s2CoveragePct1925", label: "S2 coverage (2019–25)", unit: "%", digits: 1 },
+  { key: "lstmHighMonths", label: "LSTM ≥90th pct months", unit: "mo", digits: 0 },
+];
 
 const DEFAULT_LAKE_A = "GL086925E27898N";
 const DEFAULT_LAKE_B = "GL084485E28488N";
@@ -26,6 +60,7 @@ const COLOR_VV = "#2b6cb0";
 const COLOR_VH = "#6d28d9";
 
 const TABS: { key: TabKey; label: string }[] = [
+  { key: "all-lakes", label: "All Lakes (494)" },
   { key: "two-lakes", label: "Two Lakes" },
   { key: "two-years", label: "One Lake: Two Years" },
   { key: "models", label: "LSTM vs Seasonal" },
@@ -295,7 +330,7 @@ export const ComparePage: React.FC<{
   geoJson: LakeFeatureCollection;
   imagery: ImageryManifest;
 }> = ({ index, geoJson, imagery }) => {
-  const [activeTab, setActiveTab] = useState<TabKey>("two-lakes");
+  const [activeTab, setActiveTab] = useState<TabKey>("all-lakes");
 
   const { featured, others } = useMemo(() => {
     const f = index.lakes.filter((l) => l.isFeatured);
@@ -303,11 +338,150 @@ export const ComparePage: React.FC<{
     return { featured: f, others: o };
   }, [index.lakes]);
 
+  // All Lakes tab state
+  const [allSearch, setAllSearch] = useState("");
+  const [allBasin, setAllBasin] = useState("ALL");
+  const [allConfFilter, setAllConfFilter] = useState<"ALL" | "HIGH" | "LOW">("ALL");
+  const [sortKey, setSortKey] = useState<SortKey>("lstmMeanPct");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [scatterX, setScatterX] = useState<ScatterMetricKey>("lstmMeanPct");
+  const [scatterY, setScatterY] = useState<ScatterMetricKey>("seasonalMeanPct");
+  const [pickedScatterId, setPickedScatterId] = useState<string | null>(DEFAULT_LAKE_A);
+
   // Tab 1 state
   const [lakeAId, setLakeAId] = useState<string>(DEFAULT_LAKE_A);
   const [lakeBId, setLakeBId] = useState<string>(DEFAULT_LAKE_B);
   const lakeA = useLakeDetail(lakeAId);
   const lakeB = useLakeDetail(lakeBId);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "glId" || key === "basin" ? "asc" : "desc");
+    }
+  };
+
+  const sortIndicator = (key: SortKey) =>
+    sortKey === key ? (sortDir === "asc" ? " ▲" : " ▼") : "";
+
+  const ariaSort = (key: SortKey): "ascending" | "descending" | "none" =>
+    sortKey === key ? (sortDir === "asc" ? "ascending" : "descending") : "none";
+
+  const filteredSortedLakes = useMemo(() => {
+    const q = allSearch.trim().toLowerCase();
+    const list = index.lakes.filter((l) => {
+      if (allBasin !== "ALL" && l.basin !== allBasin) return false;
+      if (allConfFilter === "HIGH" && l.lowConfidence) return false;
+      if (allConfFilter === "LOW" && !l.lowConfidence) return false;
+      if (q) {
+        const hay = `${l.glId} ${l.candidateName ?? ""} ${l.basin} ${l.subBasin}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const factor = sortDir === "asc" ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (sortKey === "glId") return a.glId.localeCompare(b.glId) * factor;
+      if (sortKey === "basin") {
+        const cmp = `${a.basin}/${a.subBasin}`.localeCompare(`${b.basin}/${b.subBasin}`);
+        return cmp !== 0 ? cmp * factor : a.glId.localeCompare(b.glId);
+      }
+      const va = a[sortKey];
+      const vb = b[sortKey];
+      if (va === null && vb === null) return a.glId.localeCompare(b.glId);
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return (va - vb) * factor || a.glId.localeCompare(b.glId);
+    });
+  }, [index.lakes, allSearch, allBasin, allConfFilter, sortKey, sortDir]);
+
+  const scatterLakes = useMemo(
+    () =>
+      filteredSortedLakes.filter(
+        (l) => l[scatterX] !== null && l[scatterY] !== null,
+      ),
+    [filteredSortedLakes, scatterX, scatterY],
+  );
+
+  const allLakesScatterOption: EChartsCoreOption = useMemo(() => {
+    const xMeta = SCATTER_METRICS.find((m) => m.key === scatterX)!;
+    const yMeta = SCATTER_METRICS.find((m) => m.key === scatterY)!;
+    return {
+      animation: false,
+      grid: { left: 64, right: 24, top: 24, bottom: 48 },
+      tooltip: {
+        trigger: "item",
+        formatter: (params: unknown) => {
+          const p = params as { dataIndex?: number };
+          const lake = scatterLakes[p.dataIndex ?? 0];
+          if (!lake) return "";
+          const xv = lake[scatterX] as number | null;
+          const yv = lake[scatterY] as number | null;
+          return [
+            `<strong>${lakeLabel(lake)}</strong>`,
+            `${lake.basin} · ${lake.subBasin} · ${lake.elevationM} m`,
+            `${xMeta.label}: <strong>${fmtNum(xv, xMeta.digits, xMeta.unit)}</strong>`,
+            `${yMeta.label}: <strong>${fmtNum(yv, yMeta.digits, yMeta.unit)}</strong>`,
+            lake.lowConfidence ? "Low-confidence area estimate" : "Area within 2× inventory",
+            "<em>Click dot to select for A/B compare</em>",
+          ].join("<br/>");
+        },
+      },
+      xAxis: {
+        type: "value",
+        name: `${xMeta.label} (${xMeta.unit})`,
+        nameLocation: "middle",
+        nameGap: 30,
+        scale: true,
+        nameTextStyle: { fontSize: 11, color: "#425466" },
+        axisLabel: { fontSize: 11, color: "#425466" },
+        splitLine: { lineStyle: { color: "#e5edf2" } },
+      },
+      yAxis: {
+        type: "value",
+        name: `${yMeta.label} (${yMeta.unit})`,
+        scale: true,
+        nameTextStyle: { fontSize: 11, color: "#425466" },
+        axisLabel: { fontSize: 11, color: "#425466" },
+        splitLine: { lineStyle: { color: "#e5edf2" } },
+      },
+      series: [
+        {
+          type: "scatter",
+          cursor: "pointer",
+          data: scatterLakes.map((l) => {
+            const isA = l.glId === lakeAId;
+            const isB = l.glId === lakeBId;
+            const isPicked = l.glId === pickedScatterId;
+            return {
+              value: [l[scatterX] as number, l[scatterY] as number],
+              symbolSize: isA || isB ? 13 : isPicked ? 11 : l.isFeatured ? 10 : 7,
+              itemStyle: {
+                color: l.lowConfidence ? "#b45309" : "#0f766e",
+                opacity: isA || isB || isPicked ? 1 : 0.72,
+                borderColor: isA
+                  ? "#0f1f2e"
+                  : isB
+                    ? "#7c3a06"
+                    : isPicked
+                      ? "#14b8a6"
+                      : "rgba(255,255,255,0.8)",
+                borderWidth: isA || isB || isPicked ? 2.5 : 0.8,
+              },
+            };
+          }),
+        },
+      ],
+    };
+  }, [scatterLakes, scatterX, scatterY, lakeAId, lakeBId, pickedScatterId]);
+
+  const pickedScatterLake = useMemo(
+    () => (pickedScatterId ? index.lakes.find((l) => l.glId === pickedScatterId) ?? null : null),
+    [index.lakes, pickedScatterId],
+  );
 
   // Tab 2 state
   const [twoYearLakeId, setTwoYearLakeId] = useState<string>(DEFAULT_LAKE_A);
@@ -667,6 +841,316 @@ export const ComparePage: React.FC<{
           </button>
         ))}
       </div>
+
+      {/* TAB 0: ALL LAKES OVERVIEW */}
+      {activeTab === "all-lakes" && (
+        <div
+          id="panel-all-lakes"
+          role="tabpanel"
+          aria-labelledby="tab-all-lakes"
+          className="stack-md"
+        >
+          <section className="card stack-sm">
+            <div className="three-col" style={{ alignItems: "end" }}>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label htmlFor="all-lakes-search">Search all {index.lakeCount} lakes</label>
+                <input
+                  id="all-lakes-search"
+                  type="search"
+                  value={allSearch}
+                  onChange={(e) => setAllSearch(e.target.value)}
+                  placeholder="GL_ID, name, basin, or sub-basin"
+                  autoComplete="off"
+                />
+              </div>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label htmlFor="all-lakes-basin">Basin</label>
+                <select
+                  id="all-lakes-basin"
+                  value={allBasin}
+                  onChange={(e) => setAllBasin(e.target.value)}
+                >
+                  <option value="ALL">All basins ({index.basins.length})</option>
+                  {index.basins.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label htmlFor="all-lakes-conf">Area confidence</label>
+                <select
+                  id="all-lakes-conf"
+                  value={allConfFilter}
+                  onChange={(e) => setAllConfFilter(e.target.value as "ALL" | "HIGH" | "LOW")}
+                >
+                  <option value="ALL">All lakes ({index.lakeCount})</option>
+                  <option value="HIGH">
+                    Within 2× inventory ({index.lakeCount - index.lowConfCount})
+                  </option>
+                  <option value="LOW">Low confidence only ({index.lowConfCount})</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+              <span style={{ fontSize: "0.86rem", color: "var(--ink-muted)" }} className="tabular">
+                Showing <strong>{filteredSortedLakes.length}</strong> of {index.lakeCount} lakes ·
+                Current Two Lakes pair:{" "}
+                <strong className="mono">{metaA ? lakeShortName(metaA) : lakeAId}</strong> vs{" "}
+                <strong className="mono">{metaB ? lakeShortName(metaB) : lakeBId}</strong>
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setActiveTab("two-lakes")}
+                style={{ minBlockSize: "34px", padding: "0.3rem 0.75rem", fontSize: "0.84rem" }}
+              >
+                Compare A vs B →
+              </button>
+            </div>
+          </section>
+
+          <section className="card chart-card stack-sm">
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: "0.75rem" }}>
+              <div>
+                <h2 style={{ margin: 0 }}>All-Lakes Scatter Comparison ({scatterLakes.length} plotted)</h2>
+                <p className="chart-caption" style={{ margin: "0.15rem 0 0" }}>
+                  Teal = area within 2× inventory · Amber = low-confidence area estimate · Dark ring = current Lake A / B.
+                </p>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                <div className="field" style={{ marginBottom: 0, minWidth: 190 }}>
+                  <label htmlFor="scatter-x">X axis</label>
+                  <select
+                    id="scatter-x"
+                    value={scatterX}
+                    onChange={(e) => setScatterX(e.target.value as ScatterMetricKey)}
+                  >
+                    {SCATTER_METRICS.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field" style={{ marginBottom: 0, minWidth: 190 }}>
+                  <label htmlFor="scatter-y">Y axis</label>
+                  <select
+                    id="scatter-y"
+                    value={scatterY}
+                    onChange={(e) => setScatterY(e.target.value as ScatterMetricKey)}
+                  >
+                    {SCATTER_METRICS.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <LakeChart
+              option={allLakesScatterOption}
+              height={320}
+              ariaLabel={`Scatter comparison of ${scatterLakes.length} glacial lakes`}
+              onClickIndex={(idx) => {
+                const lake = scatterLakes[idx];
+                if (lake) setPickedScatterId(lake.glId);
+              }}
+            />
+
+            {pickedScatterLake && (
+              <div className="callout" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", padding: "0.55rem 0.85rem" }}>
+                <div style={{ fontSize: "0.86rem" }}>
+                  <strong>{lakeLabel(pickedScatterLake)}</strong>{" "}
+                  <span style={{ color: "var(--ink-muted)" }}>
+                    · {pickedScatterLake.subBasin} · {pickedScatterLake.elevationM} m ·{" "}
+                    Inv: {fmtNum(pickedScatterLake.invAreaKm2, 3, "km²")} ·{" "}
+                    LSTM: {fmtNum(pickedScatterLake.lstmMeanPct, 1, "pct")} ·{" "}
+                    Seasonal: {fmtNum(pickedScatterLake.seasonalMeanPct, 1, "pct")}
+                  </span>
+                </div>
+                <div className="chip-row">
+                  <button
+                    type="button"
+                    className={`chip-btn ${lakeAId === pickedScatterLake.glId ? "active" : ""}`}
+                    onClick={() => setLakeAId(pickedScatterLake.glId)}
+                  >
+                    Set A
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip-btn ${lakeBId === pickedScatterLake.glId ? "active" : ""}`}
+                    onClick={() => setLakeBId(pickedScatterLake.glId)}
+                  >
+                    Set B
+                  </button>
+                  <a
+                    className="chip-btn"
+                    href={`#/lake/${encodeURIComponent(pickedScatterLake.glId)}`}
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+                  >
+                    Timeline →
+                  </a>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="card stack-sm" style={{ padding: "0.85rem 1rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+              <h2 style={{ margin: 0, fontSize: "1.05rem" }}>
+                All-Lakes Comparison Table ({filteredSortedLakes.length} lakes)
+              </h2>
+              <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+                Click any column header to sort · Scroll horizontally/vertically to inspect all rows
+              </span>
+            </div>
+
+            <div className="table-wrapper" style={{ maxHeight: 540 }}>
+              <table className="atlas-table">
+                <thead>
+                  <tr>
+                    <th scope="col" aria-sort={ariaSort("glId")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("glId")}>
+                        Lake{sortIndicator("glId")}
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort={ariaSort("basin")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("basin")}>
+                        Basin / Sub-basin{sortIndicator("basin")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("elevationM")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("elevationM")}>
+                        Elev. (m){sortIndicator("elevationM")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("invAreaKm2")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("invAreaKm2")}>
+                        Inv. km²{sortIndicator("invAreaKm2")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("medArea1925Km2")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("medArea1925Km2")}>
+                        S2 med. km²{sortIndicator("medArea1925Km2")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("areaRatio1925")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("areaRatio1925")}>
+                        Ratio{sortIndicator("areaRatio1925")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("sepNovDeltaKm2")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("sepNovDeltaKm2")}>
+                        Δ area km²{sortIndicator("sepNovDeltaKm2")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("s2CoveragePct1925")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("s2CoveragePct1925")}>
+                        S2 cov. %{sortIndicator("s2CoveragePct1925")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("lstmMeanPct")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("lstmMeanPct")}>
+                        LSTM pct{sortIndicator("lstmMeanPct")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("seasonalMeanPct")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("seasonalMeanPct")}>
+                        Seas. pct{sortIndicator("seasonalMeanPct")}
+                      </button>
+                    </th>
+                    <th scope="col" className="num" aria-sort={ariaSort("lstmHighMonths")}>
+                      <button type="button" className="sort-th-btn" onClick={() => toggleSort("lstmHighMonths")}>
+                        ≥90th mo{sortIndicator("lstmHighMonths")}
+                      </button>
+                    </th>
+                    <th scope="col">Conf.</th>
+                    <th scope="col">Compare</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredSortedLakes.map((lake) => {
+                    const isA = lake.glId === lakeAId;
+                    const isB = lake.glId === lakeBId;
+                    return (
+                      <tr
+                        key={lake.glId}
+                        className={isA || isB ? "selected-row" : undefined}
+                      >
+                        <th scope="row" style={{ whiteSpace: "nowrap" }}>
+                          <a href={`#/lake/${encodeURIComponent(lake.glId)}`} className="mono" style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 600 }}>
+                            {lake.glId}
+                          </a>
+                          {lake.candidateName && (
+                            <div style={{ fontSize: "0.75rem", fontWeight: 500, color: "var(--ink-muted)" }}>
+                              {lakeShortName(lake)}
+                            </div>
+                          )}
+                        </th>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          {lake.basin}
+                          <div style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}>
+                            {lake.subBasin}
+                          </div>
+                        </td>
+                        <td className="num">{lake.elevationM}</td>
+                        <td className="num">{fmtNum(lake.invAreaKm2, 3)}</td>
+                        <td className="num">{fmtNum(lake.medArea1925Km2, 3)}</td>
+                        <td className="num">
+                          {lake.areaRatio1925 === null ? "—" : `${lake.areaRatio1925.toFixed(2)}×`}
+                        </td>
+                        <td className="num">{fmtSigned(lake.sepNovDeltaKm2, 3)}</td>
+                        <td className="num">{fmtNum(lake.s2CoveragePct1925, 1)}</td>
+                        <td className="num">{fmtNum(lake.lstmMeanPct, 1)}</td>
+                        <td className="num">{fmtNum(lake.seasonalMeanPct, 1)}</td>
+                        <td className="num tabular">
+                          {lake.lstmHighMonths} / {lake.seasonalHighMonths}
+                        </td>
+                        <td>
+                          {lake.lowConfidence ? (
+                            <span className="badge badge-lowconf" style={{ fontSize: "0.7rem" }}>
+                              Low
+                            </span>
+                          ) : (
+                            <span className="badge badge-high" style={{ fontSize: "0.7rem" }}>
+                              OK
+                            </span>
+                          )}
+                        </td>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          <div style={{ display: "inline-flex", gap: "0.25rem" }}>
+                            <button
+                              type="button"
+                              className={`row-act-btn ${isA ? "active" : ""}`}
+                              onClick={() => setLakeAId(lake.glId)}
+                              title={`Set ${lake.glId} as Lake A`}
+                            >
+                              A
+                            </button>
+                            <button
+                              type="button"
+                              className={`row-act-btn ${isB ? "active" : ""}`}
+                              onClick={() => setLakeBId(lake.glId)}
+                              title={`Set ${lake.glId} as Lake B`}
+                            >
+                              B
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* TAB 1: TWO LAKES */}
       {activeTab === "two-lakes" && (
